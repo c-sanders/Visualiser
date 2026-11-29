@@ -8,6 +8,8 @@ import (
         Signal
        )
 
+import Config.SettingsConfig
+
 
 class Worker_UpdatePanels(QThread):
 
@@ -70,7 +72,11 @@ class Worker_UpdatePanels(QThread):
 
                 else:
 
-                    raise Exception("Cannot access the file : " + file_path.name)
+                    # Either the file doesn't exist, or we seem to be having trouble accessing it.
+
+                    if Config.SettingsConfig.settings.raise_exception_file_error:
+
+                        raise Exception("Cannot access the file : " + file_path.name)
 
                 # Ascertain what type of content the file contains, that is;
                 #
@@ -114,4 +120,4 @@ class Worker_UpdatePanels(QThread):
 
                         print("Unknown content type.")
 
-                time.sleep(int(duration))
+                time.sleep(float(duration))
