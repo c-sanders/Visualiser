@@ -389,7 +389,7 @@ MainWindow \
     @Slot(str)
     def _display_filename_in_field(self, filename):
 
-        nameMethod = "Visualiser_MainWindow::_display_filename_on_terminal (Slot)"
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
 
 
         print(nameMethod + " : Enter")
@@ -397,25 +397,33 @@ MainWindow \
         # self.panel_display_terminal.panel_terminal.terminal.sendText("date +\"%H:%M:%S\" && echo \"Next file = " + filename + "\"\n")
         # self.panel_frame_terminal.panel_terminal.terminal.sendText(filename + " &> /dev/null\n")
         self.file_current.setText(filename)
+        # self.file_current.setText("Test message")
         print(nameMethod + " : Exit")
 
 
-    def _configure_for_slide(self, filename):
+    def _configure_for_slide(self, filename_display, filename_data):
 
         nameMethod = "Visualiser_MainWindow::_configure_for_slide"
 
 
         print(nameMethod + " : Enter")
 
-        print(nameMethod + " : filename = " + filename)
+        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        print(nameMethod + " : filename_display = " + filename_display)
+        print(nameMethod + " : filename_data    = " + filename_data)
+        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
 
         # Inform the following panels that the signal has been received;
         #
         #   - PanelDisplayData_Slide
         #   - PanelDisplayTerminal / PanelDisplay
 
-        self.panel_display_data_slide.update_panel(filename)
-        self.panel_frame_terminal.update_panel(filename)
+        self.panel_display_data_slide.update_panel(filename_display)
+        self.panel_frame_terminal.update_panel(filename_data)
 
         print(nameMethod + " : Exit")
 

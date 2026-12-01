@@ -1,3 +1,4 @@
+import sys
 import time
 from   pathlib import Path
 import os
@@ -17,7 +18,7 @@ class Worker_UpdatePanels(QThread):
 
     processing_new_file = Signal(str)
 
-    configure_for_slide = Signal(str)
+    configure_for_slide = Signal(str, str)
     configure_for_plot  = Signal(str)
     configure_for_code  = Signal(str)
     configure_for_html  = Signal(str)
@@ -31,6 +32,9 @@ class Worker_UpdatePanels(QThread):
 
 
     def run(self):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
 
         index = 0
 
@@ -60,13 +64,15 @@ class Worker_UpdatePanels(QThread):
 
                 filename, file_type, duration = next_line.split()
 
-                print("filename  = ", filename)
-                print("file_type = ", file_type)
-                print("duration  = ", duration)
+                print(nameMethod + " : filename  = ", filename)
+                print(nameMethod + " : file_type = ", file_type)
+                print(nameMethod + " : duration  = ", duration)
 
                 file_path = Path(filename)
 
                 if (file_path.is_file()) and (os.access(file_path, os.R_OK)):
+
+                    print(nameMethod + " : filename found = " + filename)
 
                     self.processing_new_file.emit(filename)
 
@@ -74,9 +80,25 @@ class Worker_UpdatePanels(QThread):
 
                     # Either the file doesn't exist, or we seem to be having trouble accessing it.
 
-                    if Config.SettingsConfig.settings.raise_exception_file_error:
+                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+                    print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+                    print(nameMethod + " : Filename not found")
+                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+                    print(nameMethod + " : Filename set = " + filename)
+                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+                    print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
 
-                        raise Exception("Cannot access the file : " + file_path.name)
+                    filename_display = "./images/slides/png/slide_file_not_found.png"
+
+                    # if Config.SettingsConfig.settings.raise_exception_file_error:
+
+                        # raise Exception("Cannot access the file : " + file_path.name)
 
                 # Ascertain what type of content the file contains, that is;
                 #
@@ -96,7 +118,7 @@ class Worker_UpdatePanels(QThread):
                         #
                         # It is recommended practice to use signals and slots to interact with the GUI.
 
-                        self.configure_for_slide.emit(filename)
+                        self.configure_for_slide.emit(filename_display, filename)
 
                     case "plot":
 

@@ -538,6 +538,10 @@ class PanelData_Plot(QWidget):
         # w / scalar
 
         self._grid_pre.addWidget(QLabel("w  :  "),            0, 0)
+        # self._grid_pre.addWidget(QLineEdit(), 0, 1)
+        # self._grid_pre.addWidget(QLabel("  :  Min"), 0, 2)
+        # self._grid_pre.addWidget(QLineEdit(), 0, 3)
+        # self._grid_pre.addWidget(QLabel("  :  Max"), 0, 4)
         self._grid_pre.addWidget(self.pre_w_min_max,          0, 1)
         self._grid_pre.addWidget(self.pre_w,                  1, 0)
         # self._grid_pre.addWidget(self.checkbox_pre_w,         0, 2)
