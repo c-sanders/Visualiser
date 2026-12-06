@@ -65,6 +65,7 @@ class PanelFrameTerminal(QFrame):
         # self.form                  = QFormLayout()
 
         self.panel_frame           = PanelFrame()
+        self.panel_frame_b         = PanelFrame()
         self.panel_terminal        = PanelTerminal()
         # self.image                 = QPixmap("my_image.png")
 
@@ -74,6 +75,7 @@ class PanelFrameTerminal(QFrame):
 
         self.setLayout(self.layout_top)
 
+        self.layout_top.addWidget(self.panel_frame,    stretch=4)
         self.layout_top.addWidget(self.panel_frame,  stretch=4)
         self.layout_top.addWidget(self.panel_terminal, stretch=1)
 

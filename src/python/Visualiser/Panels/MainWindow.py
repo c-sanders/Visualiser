@@ -1,3 +1,5 @@
+from typing import cast
+
 import sys
 import os
 import subprocess
@@ -5,9 +7,11 @@ import json
 import time
 import shutil
 from   pathlib import Path
+import logging
 
 from   PySide6.QtCore \
 import (
+        Qt,
         QSettings,
         QThread,
         Signal,
@@ -26,11 +30,17 @@ import (
         QGroupBox,
         QLineEdit,
         QLabel,
-        QPlainTextEdit
+        QPlainTextEdit,
+        QDockWidget,
+        QListWidget,
        )
 from   PySide6.QtNetwork \
 import (
         QHostAddress
+       )
+from   PySide6.QtGui \
+import (
+        QPixmap
        )
 
 from   pyside6_qtermwidget \
@@ -47,17 +57,29 @@ from PIL import Image
 
 import Config.ObjectDirectory
 import Config.SettingsConfig
+
 import Workers.Worker_PortListen
 import Workers.Worker_UpdatePanels
 import Workers.Worker_GenerateFrames_QuaternionRotation
+
 from   Panels.PanelData_Slide        import PanelData_Slide
 from   Panels.PanelData_Plot         import PanelData_Plot
 from   Panels.PanelFrameTerminal     import PanelFrameTerminal
+from   Panels.PanelFrame             import PanelFrame
 from   Panels.PanelSettings          import PanelSettings
 from   Panels.PanelRunScript         import PanelRunScript
 from   Panels.MenuBar_MainWindow     import MenuBar_MainWindow
+from   Panels.PanelTerminal          import PanelTerminal
 
 import Diagnostics.Diagnostics
+
+
+logging.basicConfig(
+    filename="./logs/MainWindow.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    datefmt="%d-%b-%y %H:%M:%S",
+)
 
 
 class \
@@ -198,8 +220,24 @@ MainWindow \
         self.layout_file_current.addWidget(self.label_file_current)
         self.layout_file_current.addWidget(self.file_current)
 
+        pixmap = QPixmap("./images/slides/png/slide_2_1920_1080.png")
+        label  = QLabel()
+        # label.setPixmap(pixmap)
+
+        label.setPixmap(
+            pixmap.scaled(
+                label.contentsRect().size(),
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+        )
+
+        panelFrame = PanelFrame()
+        panelFrame.load_image_into_panel("./images/slides/png/slide_2_1920_1080.png")
+
         self.layout_top.addLayout(self.layout)
         self.layout_top.addWidget(self.groupbox_file_current)
+        # self.layout_top.addWidget(label)
 
         self.panel_display_data_slide = PanelData_Slide()
         self.panel_display_data_plot  = PanelData_Plot()
@@ -387,45 +425,72 @@ MainWindow \
 
 
     @Slot(str)
-    def _display_filename_in_field(self, filename):
+    def _display_filename_in_field(self, filename_actual, filename_intended):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
 
 
+        logging.info(nameMethod + " : Enter")
+        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        print(nameMethod + " : Enter")
+        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+
+        print(nameMethod + " : filename_actual   = " + filename_actual)
+        print(nameMethod + " : filename_intended = " + filename_intended)
+
+        if filename_actual == filename_intended:
+
+            self.file_current.setText(filename_actual)
+
+        else:
+
+            # self.panel_display_terminal.panel_terminal.terminal.sendText("date +\"%H:%M:%S\" && echo \"Next file = " + filename + "\"\n")
+            # self.panel_frame_terminal.panel_terminal.terminal.sendText(filename + " &> /dev/null\n")
+            self.file_current.setText(filename_actual + "     :     << Was meant to be - " + filename_intended + " >>")
+            # self.file_current.setText("Test message")
+
+        print(nameMethod + " : self.file_current = " + self.file_current.text())
+
+        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+
+        logging.info(nameMethod + " : Exit")
+
+
+    def _configure_for_slide(self, filename_actual, filename_intended):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
+
+
+        logging.info(nameMethod + " : Enter")
+        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
         print(nameMethod + " : Enter")
 
-        # self.panel_display_terminal.panel_terminal.terminal.sendText("date +\"%H:%M:%S\" && echo \"Next file = " + filename + "\"\n")
-        # self.panel_frame_terminal.panel_terminal.terminal.sendText(filename + " &> /dev/null\n")
-        self.file_current.setText(filename)
-        # self.file_current.setText("Test message")
-        print(nameMethod + " : Exit")
+        logging.info(nameMethod + " : filename_actual = " + filename_actual)
+        print(nameMethod + " : filename_actual = " + filename_actual)
+        logging.info(nameMethod + " : filename_intended = " + filename_intended)
+        print(nameMethod + " : filename_intended = " + filename_intended)
 
-
-    def _configure_for_slide(self, filename_display, filename_data):
-
-        nameMethod = "Visualiser_MainWindow::_configure_for_slide"
-
-
-        print(nameMethod + " : Enter")
-
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : filename_display = " + filename_display)
-        print(nameMethod + " : filename_data    = " + filename_data)
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
 
         # Inform the following panels that the signal has been received;
         #
         #   - PanelDisplayData_Slide
         #   - PanelDisplayTerminal / PanelDisplay
 
-        self.panel_display_data_slide.update_panel(filename_display)
-        self.panel_frame_terminal.update_panel(filename_data)
+        self.panel_display_data_slide.update_panel(filename_intended)
+        self.panel_frame_terminal.update_panel(filename_actual)
 
-        print(nameMethod + " : Exit")
+        logging.info(nameMethod + " : Exit")
 
 
     def _configure_for_plot(self, filename):
@@ -462,7 +527,53 @@ MainWindow \
 
         print(nameMethod + " : Config.SettingsConfig.SettingsConfig.command_build_latex_slides = " + str(Config.ObjectDirectory.object_directory.settings_config.command_build_latex_slides))
 
-        self.panel_frame_terminal.panel_terminal.terminal.sendText(Config.ObjectDirectory.object_directory.settings_config.command_build_latex_slides)
+        Config.ObjectDirectory.object_directory.terminal.sendText(
+
+            Config.ObjectDirectory.object_directory.settings_config.command_build_latex_slides
+        )
+
+        print(nameMethod + " : Exit")
+
+
+    @Slot()
+    def create_dock_terminal(self):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        print(nameMethod + " : Enter")
+
+        # Check if a dock terminal already exists.
+        #
+        # If it doesn't, then create one.
+
+        dock = QDockWidget("Dock terminal :", self)
+
+        Config.ObjectDirectory.object_directory.dock_terminal = dock
+
+        print(nameMethod + " : Type                             = " + str(type(Config.ObjectDirectory.object_directory)))
+        print(nameMethod + " : ID                               = " + str(id(Config.ObjectDirectory.object_directory)))
+        print(nameMethod + " : Address                          = " + str(Config.ObjectDirectory.object_directory))
+        print(nameMethod + " : hasattr(Config.ObjectDirectory.object_directory, \"main_window\")   = " + str(hasattr(Config.ObjectDirectory.object_directory, "main_window")))
+        print(nameMethod + " : hasattr(Config.ObjectDirectory.object_directory, \"terminal\")      = " + str(hasattr(Config.ObjectDirectory.object_directory, "terminal")))
+        print(nameMethod + " : hasattr(Config.ObjectDirectory.object_directory, \"dock_terminal\") = " + str(hasattr(Config.ObjectDirectory.object_directory, "dock_terminal")))
+
+        for name, value in vars(Config.ObjectDirectory.object_directory).items():
+
+            print(f"{nameMethod} : {name} \t= {value}")
+
+        if Config.ObjectDirectory.object_directory.dock_terminal is None:
+
+            print(nameMethod + " : Config.ObjectDirectory.object_directory.dock_terminal is None")
+
+            dock = QDockWidget("Dock terminal :", self)
+            dock.setWidget(PanelTerminal(self))
+            dock.setAllowedAreas(Qt.LeftDockWidgetArea)
+            dock.setMinimumSize(400, 400)
+
+            self.addDockWidget(Qt.LeftDockWidgetArea, dock)
+
+            Config.ObjectDirectory.object_directory.dock_terminal = dock
 
         print(nameMethod + " : Exit")
 

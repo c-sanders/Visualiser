@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Image description</title>
+
+    <style>
+
+        h1, h2 {
+            color: #CC7832;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin-left: 20%;
+            margin-right: 20%;
+            background-color: #2B2B2B;
+            color: #E8DFC8;
+            /* color: #A9B7C6; */
+        }
+
+        p {
+            font-size: 20px;
+        }
+
+        code {
+            font-family: ui-monospace, "SF Mono", Menlo, Consalos, "Liberation Mono", "Courier New", monospace;
+        }
+
+        code.file     { color: #871094; }
+        code.py-class { color: #56A8F5; }
+
+        ul {
+            padding-left: 0em;
+        }
+
+        li {
+            font-size: 20px;
+            margin-left: 4em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Analysis of the main screen.</h1>
+
+    <p>
+    Here is an instance of the main screen displaying a slide.
+    </p>
+
+    <img src="../images/Screenshot_slide.png"
+         alt="A description of the image">
+
+    <p>
+    Here is an instance of the main screen displaying a plot.
+    </p>
+
+    <img src="../images/Screenshot_frame.png"
+         alt="A description of the image">
+
+    <p>
+        Notice that apart from the menubar which runs along the top of the screen, the rest of the screen is divided
+        into three main segments. These are depicted below, in the following modified screenshot.
+    </p>
+
+    <img src="../images/Screenshot_frame_with_boundaries.png"
+         alt="A description of the image">
+
+    <h1>The green segment : Class PanelFrameTerminal</h1>
+
+    <p>
+        The class <code class="py-class">PanelFrameTerminal</code> is defined in the file;
+
+        <p style="margin-left: 4em;">
+            <code class="file">Panels/PanelFrameTerminal.py</code>
+        </p>
+    </p>
+
+    <p>
+        The program's one and only instance object of class <code class="py-class">PanelFrameTerminal</code>, can be
+        found in the program's object directory. The object directory can be found in the file;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">./src/python/Visualiser/Config/ObjectDirectory.py</code>
+    </p>
+
+    <p>
+        and the instance object of class PanelFrameTerminal can be accessed as;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code>object_directory.panel_frame_terminal</code>
+    </p>
+
+
+    <h1>The red segment : Classes PanelData_Slide or PanelData_Plot</h1>
+
+    <p>
+    The type of panel which is shown in the red segment, is dependant upon the type of image which is being displayed in
+        the green segment.
+    </p>
+
+    <p>
+        If the green segment is displaying a slide, then the red segment will display a widget of type <code class="py-class">
+        PanelData_Slide</code>.
+    </p>
+
+    <p>
+        Conversely, if the green segment is displaying a plot, then the red segment will display a widget of type
+        <code class="py-class">PanelData_Plot</code>.
+    </p>
+
+    <h1>The blue segment : Class QGroupBox</h1>
+
+    <p>
+        The blue segment does not contain a custom widget. Instead, it simply makes use of a <code class="py-class">QGroupBox</code>.
+    </p>
+
+    <h1>Layout of the main screen.</h1>
+
+    <p>
+        The main window is defined in the file;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">Panels/MainWindow.py</code>
+    </p>
+
+    <p>
+        At its top level, it is defined as a <code class="py-class">QFrame</code>. This <code class="py-class">QFrame</code>
+        uses a <code class="py-class">QVBoxLayout</code> for its layout.
+    </p>
+
+    <p>
+        The top entry in this <code class="py-class">QVBoxLayout</code>, contains the red segment and the green segment, while the bottom entry
+        contains the blue segment.
+    </p>
+
+
+    <h1>How does the program know which frames, i.e. slides or plots, to display?</h1>
+
+    <p>
+    The list of frames which is to be displayed by the program, is stored in the file;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">./conf/file_list.txt</code>
+    </p>
+
+    <p>
+        The program is started by the code which resides in the file;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">Visualiser.py</code>
+    </p>
+
+    <p>
+    Once the code in this file has started the GUI running, it will then start a number of worker threads running. One of
+        these worker threads will be of the class type;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="py-class">Worker_UpdatePanels</code>
+    </p>
+
+    <p>
+        Using a for loop, this worker thread will read all of the frame files from the configuration file which was
+        mentioned just aboveo. Once the loop has read the name of a frame and verified that it actually
+        exits, it will then emit one of the following signals .
+    </p>
+
+    <ul>
+        <li>configure_for_slide</li>
+        <li>configure_for_plot</li>
+        <li>configure_for_code</li>
+        <li>configure_for_html</li>
+    </ul>
+
+        <p>
+        These signals are connected to various slot methods; all of which are defined within the
+            <code class="py-class">MainWindow</code> class. These slot
+        methods are;
+    </p>
+
+
+    <!-- ######################################## -->
+
+    <h1>Generating LaTeX slides</h1>
+
+    <p>
+        Clicking the following sequence, should result in the LaTeX slides being compiled;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code>Build > Build LaTeX slides</code>
+    </p>
+
+    <p>
+        This should ultimately result in the following slot method being invoked;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code>MainWindow.build_latex_slides</code>
+    </p>
+
+    <p>
+        which in turn invokes the following command;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code>object_directory.settings_config.command_build_latex_slides</code>
+    </p>
+
+    <p>
+        which is defined in the file;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">
+            Config/SettingsConfig.py
+        </code>
+    </p>
+
+</body>
+</html>

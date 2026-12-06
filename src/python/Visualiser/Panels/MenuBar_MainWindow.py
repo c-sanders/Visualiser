@@ -138,4 +138,8 @@ class MenuBar_MainWindow():
         action.triggered.connect(self.main_window.panel_run_script_display)
         # action.triggered.connect(self.main_window.run_script)
 
+        action_2 = QAction("Create dockable widget", self.menu_run)
+        action_2.triggered.connect(self.main_window.create_dock_terminal)
+
         self.menu_run.addAction(action)
+        self.menu_run.addAction(action_2)

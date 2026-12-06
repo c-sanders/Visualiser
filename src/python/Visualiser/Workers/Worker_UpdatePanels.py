@@ -2,6 +2,7 @@ import sys
 import time
 from   pathlib import Path
 import os
+import logging
 
 from   PySide6.QtCore \
 import (
@@ -12,16 +13,24 @@ import (
 import Config.SettingsConfig
 
 
+logging.basicConfig(
+    filename="./logs/Worker_UpdatePanels.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    datefmt="%d-%b-%y %H:%M:%S",
+)
+
+
 class Worker_UpdatePanels(QThread):
 
     # Define the signals that this class can emit.
 
-    processing_new_file = Signal(str)
+    processing_new_file = Signal(str, str)
 
     configure_for_slide = Signal(str, str)
-    configure_for_plot  = Signal(str)
-    configure_for_code  = Signal(str)
-    configure_for_html  = Signal(str)
+    configure_for_plot  = Signal(str, str)
+    configure_for_code  = Signal(str, str)
+    configure_for_html  = Signal(str, str)
 
 
     def __init__(self, parent=None):
@@ -62,43 +71,43 @@ class Worker_UpdatePanels(QThread):
 
                     continue
 
-                filename, file_type, duration = next_line.split()
+                filename_intended, file_type, duration = next_line.split()
 
-                print(nameMethod + " : filename  = ", filename)
-                print(nameMethod + " : file_type = ", file_type)
-                print(nameMethod + " : duration  = ", duration)
+                print(nameMethod + " : filename_intended = ", filename_intended)
+                print(nameMethod + " : file_type         = ", file_type)
+                print(nameMethod + " : duration          = ", duration)
 
-                file_path = Path(filename)
+                logging.info("==============================")
+                logging.info("filename_intended = " + filename_intended)
+                logging.info("file_type         = " + file_type)
+                logging.info("duration          = " + duration)
+
+                file_path = Path(filename_intended)
 
                 if (file_path.is_file()) and (os.access(file_path, os.R_OK)):
 
-                    print(nameMethod + " : filename found = " + filename)
+                    filename_actual = filename_intended
 
-                    self.processing_new_file.emit(filename)
+                    print(nameMethod + " : File success = " + filename_intended)
+
+                    logging.info("File success : " + filename_intended)
 
                 else:
 
                     # Either the file doesn't exist, or we seem to be having trouble accessing it.
 
-                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-                    print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-                    print(nameMethod + " : Filename not found")
-                    print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-                    print(nameMethod + " : Filename set = " + filename)
-                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-                    print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-                    print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+                    logging.info("File FAILURE : " + filename_intended)
 
-                    filename_display = "./images/slides/png/slide_file_not_found.png"
+                    filename_actual = "./images/slides/png/slide_file_not_found.png"
 
                     # if Config.SettingsConfig.settings.raise_exception_file_error:
 
                         # raise Exception("Cannot access the file : " + file_path.name)
+
+                print("filename_actual    = " + filename_actual)
+                logging.info("filename_actual   = " + filename_actual)
+
+                self.processing_new_file.emit(filename_actual, filename_intended)
 
                 # Ascertain what type of content the file contains, that is;
                 #
@@ -118,28 +127,32 @@ class Worker_UpdatePanels(QThread):
                         #
                         # It is recommended practice to use signals and slots to interact with the GUI.
 
-                        self.configure_for_slide.emit(filename_display, filename)
+                        logging.info("About to emit signal : configure_for_slide")
+                        self.configure_for_slide.emit(filename_actual, filename_intended)
+                        logging.info("Have emitted signal : configure_for_slide")
 
                     case "plot":
 
                         # Instruct PanelDisplay to configure itself to display plots, if it isn't doing so already.
 
-                        self.configure_for_plot.emit(filename)
+                        logging.info("About to emit signal : configure_for_plot")
+                        self.configure_for_plot.emit(filename_actual, filename_intended)
 
                     case "code":
 
                         # Instruct PanelDisplay to configure itself to display code, if it isn't doing so already.
 
-                        self.configure_for_code.emit(filename)
+                        logging.info("About to emit signal : configure_for_code")
+                        self.configure_for_code.emit(filename_actual, filename_intended)
 
                     case "html":
 
-                        print("File content : html")
-
-                        self.configure_for_html.emit(filename)
+                        logging.info("About to emit signal : configure_for_html")
+                        self.configure_for_html.emit(filename_actual, filename_intended)
 
                     case _:
 
-                        print("Unknown content type.")
+                        logging.info("Unknown file type.")
 
+                logging.info("About to sleep for " + str(float(duration)) + " seconds")
                 time.sleep(float(duration))
