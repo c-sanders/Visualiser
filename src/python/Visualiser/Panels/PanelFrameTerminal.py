@@ -6,6 +6,7 @@ import (
 from   PySide6.QtWidgets \
 import (
         QFrame,
+        QHBoxLayout,
         QVBoxLayout,
         QFormLayout,
         QLabel
@@ -42,7 +43,8 @@ class PanelFrameTerminal(QFrame):
         print(";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;")
         print(";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;")
 
-        self.panel_frame.update_panel(filename)
+        self.panel_frame_a.update_panel(filename)
+        self.panel_frame_b.update_panel(filename)
 
         print(nameMethod + " : Exit")
 
@@ -64,29 +66,18 @@ class PanelFrameTerminal(QFrame):
 
         # self.form                  = QFormLayout()
 
-        self.panel_frame           = PanelFrame()
+        self.layout_frames         = QHBoxLayout()
+        self.panel_frame_a         = PanelFrame()
         self.panel_frame_b         = PanelFrame()
         self.panel_terminal        = PanelTerminal()
         # self.image                 = QPixmap("my_image.png")
 
-    def __configure_gui_components(self):
 
-        # self.__configure_terminal()
+    def __configure_gui_components(self):
 
         self.setLayout(self.layout_top)
 
-        self.layout_top.addWidget(self.panel_frame,    stretch=4)
-        self.layout_top.addWidget(self.panel_frame,  stretch=4)
-        self.layout_top.addWidget(self.panel_terminal, stretch=1)
-
-        # self.panel_frame.setPixmap(
-        #     self.image.scaled(
-        #         900,
-        #         787,
-        #         aspectMode=Qt.AspectRatioMode.KeepAspectRatio,
-        #         mode=Qt.TransformationMode.SmoothTransformation,
-        #     )
-        # )
-
-        # self.layout_top_right_local.addWidget(label_image)
-        # self.layout_top_right_local.addWidget(self.terminal_frame)
+        self.layout_frames.addWidget(self.panel_frame_a, stretch=1)
+        self.layout_frames.addWidget(self.panel_frame_b, stretch=1)
+        self.layout_top.addLayout(self.layout_frames,    stretch=1)
+        self.layout_top.addWidget(self.panel_terminal,   stretch=1)

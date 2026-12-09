@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 PYTHON="/home/craig/qt-terminal-env/bin/python"
-PYTHON_FILE="./src/python/Visualiser/Visualiser.py"
+PYTHON_FILE="./src/python/Visualiser/Main.py"
 
 
 if [[ ! -x "${PYTHON}" ]];

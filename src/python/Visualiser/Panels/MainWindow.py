@@ -14,6 +14,7 @@ import (
         Qt,
         QSettings,
         QThread,
+        QTimer,
         Signal,
         Slot
        )
@@ -59,7 +60,7 @@ import Config.ObjectDirectory
 import Config.SettingsConfig
 
 import Workers.Worker_PortListen
-import Workers.Worker_UpdatePanels
+import Workers.Worker_UpdatePanels_Slides
 import Workers.Worker_GenerateFrames_QuaternionRotation
 
 from   Panels.PanelData_Slide        import PanelData_Slide
@@ -118,6 +119,14 @@ MainWindow \
             self.diagnostics.run_diagnostics()
 
         self.worker = None
+
+        # TODO : Fix up the following when I get a chance.
+
+        if False:
+
+            QTimer.singleShot(0, lambda:
+            self.setFocus(Qt.FocusPolicy.NoFocus)
+            )
 
 
     def startup(self):
@@ -215,10 +224,17 @@ MainWindow \
         self.groupbox_file_current = QGroupBox()
         self.layout_file_current = QHBoxLayout()
         self.groupbox_file_current.setLayout(self.layout_file_current)
-        self.label_file_current = QLabel("Current frame file :")
-        self.file_current = QLineEdit()
+        self.label_file_current          = QLabel("Current frame file actual :")
+        self.label_file_current_intended = QLabel("Current frame file intended :")
+        self.file_current          = QLineEdit()
+        self.file_current_intended = QLineEdit()
+        self.file_current.setReadOnly(True)
+        self.file_current_intended.setReadOnly(True)
+        # self.file_current.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.layout_file_current.addWidget(self.label_file_current)
-        self.layout_file_current.addWidget(self.file_current)
+        self.layout_file_current.addWidget(self.file_current, stretch=1)
+        self.layout_file_current.addWidget(self.label_file_current_intended)
+        self.layout_file_current.addWidget(self.file_current_intended, stretch=1)
 
         pixmap = QPixmap("./images/slides/png/slide_2_1920_1080.png")
         label  = QLabel()
@@ -301,7 +317,7 @@ MainWindow \
 
     def start_worker_thread(self):
 
-        self.worker             = Workers.Worker_UpdatePanels.Worker_UpdatePanels()
+        self.worker             = Workers.Worker_UpdatePanels_Slides.Worker_UpdatePanels_Slides()
 
 
         # Connect the appropriate signals to the appropriate slots.
@@ -445,12 +461,14 @@ MainWindow \
         if filename_actual == filename_intended:
 
             self.file_current.setText(filename_actual)
+            self.file_current_intended.setText("")
 
         else:
 
             # self.panel_display_terminal.panel_terminal.terminal.sendText("date +\"%H:%M:%S\" && echo \"Next file = " + filename + "\"\n")
             # self.panel_frame_terminal.panel_terminal.terminal.sendText(filename + " &> /dev/null\n")
-            self.file_current.setText(filename_actual + "     :     << Was meant to be - " + filename_intended + " >>")
+            self.file_current.setText(filename_actual)
+            self.file_current_intended.setText(filename_intended)
             # self.file_current.setText("Test message")
 
         print(nameMethod + " : self.file_current = " + self.file_current.text())

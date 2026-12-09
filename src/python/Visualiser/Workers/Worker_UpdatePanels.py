@@ -2,7 +2,14 @@ import sys
 import time
 from   pathlib import Path
 import os
+import csv
 import logging
+
+from   abc \
+import (
+        ABCMeta,
+        abstractmethod
+       )
 
 from   PySide6.QtCore \
 import (
@@ -21,7 +28,14 @@ logging.basicConfig(
 )
 
 
-class Worker_UpdatePanels(QThread):
+class QABCMeta(type(QThread), ABCMeta):
+
+    pass
+
+
+# This class is used by MainWindow.startWorkerThreads
+
+class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
     # Define the signals that this class can emit.
 
@@ -39,6 +53,10 @@ class Worker_UpdatePanels(QThread):
 
         self.parent = parent
 
+        self.filename_intended = None
+        self.file_type         = None
+        self.duration          = None
+
 
     def run(self):
 
@@ -51,108 +69,117 @@ class Worker_UpdatePanels(QThread):
 
         with open("./conf/file_list.txt", "r") as file:
 
-            for next_line in file:
+            reader = csv.reader(file)
 
-                next_line = next_line.strip()
+            print("Have read the CSV file")
+            # print("Number of entries in the CSV file = " + len(reader))
 
-                if next_line.lstrip().startswith("#"):
+            mode_block_comment = False
 
-                    # The current line appears to be a comment.
-                    #
-                    # As a result, we should just ignore it and read the next line from the file.
+            # Process all of the lines in the CSV file, one at a time.
+
+            for row in reader:
+
+                if mode_block_comment:
+
+                    if ((len(row)) >= 1) and (row[0].lstrip().startswith("*/")):
+
+                        mode_block_comment = False
 
                     continue
 
-                if not next_line.strip():
+                print("{{{{{")
+                print(row)
+                print("{{{{{")
+                print("Num of entries in row = " + str(len(row)))
+                print("{{{{{")
+
+                if len(row) == 0:
 
                     # The current line appears to be empty.
                     #
                     # As a result, we should just ignore it and read the next line from the file.
 
+                    print("### CSV entry : This line appears to be empty.")
+
                     continue
 
-                filename_intended, file_type, duration = next_line.split()
+                if ((len(row)) >= 1) and (row[0].lstrip().startswith("/*")):
 
-                print(nameMethod + " : filename_intended = ", filename_intended)
-                print(nameMethod + " : file_type         = ", file_type)
-                print(nameMethod + " : duration          = ", duration)
+                    print("### CSV entry : Have found a block comment start sequence - /*")
+
+                    mode_block_comment = True
+
+                    continue
+
+                if ((len(row)) >= 1) and (row[0].lstrip().startswith("#")):
+
+                    print("### CSV entry : Have found a line comment start sequence - #")
+
+                    continue
+
+                self._set_values(row)
+
+                print("### CSV entry : " + str(self.filename_intended) + " : " + str(self.file_type) + " : " + str(self.duration))
+
+                print(nameMethod + " : filename_intended = ", self.filename_intended)
+                print(nameMethod + " : file_type         = ", self.file_type)
+                print(nameMethod + " : duration          = ", self.duration)
 
                 logging.info("==============================")
-                logging.info("filename_intended = " + filename_intended)
-                logging.info("file_type         = " + file_type)
-                logging.info("duration          = " + duration)
+                logging.info("filename_intended = " + self.filename_intended)
+                logging.info("file_type         = " + self.file_type)
+                logging.info("duration          = " + self.duration)
 
-                file_path = Path(filename_intended)
+                file_path = Path(self.filename_intended)
 
                 if (file_path.is_file()) and (os.access(file_path, os.R_OK)):
 
-                    filename_actual = filename_intended
+                    self.filename_actual = self.filename_intended
 
-                    print(nameMethod + " : File success = " + filename_intended)
+                    print(nameMethod + " : File success = " + self.filename_intended)
 
-                    logging.info("File success : " + filename_intended)
+                    logging.info("File success : " + self.filename_intended)
 
                 else:
 
                     # Either the file doesn't exist, or we seem to be having trouble accessing it.
 
-                    logging.info("File FAILURE : " + filename_intended)
+                    logging.info("File FAILURE : " + self.filename_intended)
 
-                    filename_actual = "./images/slides/png/slide_file_not_found.png"
+                    self.filename_actual = "./images/slides/png/slide_file_not_found.png"
 
                     # if Config.SettingsConfig.settings.raise_exception_file_error:
 
-                        # raise Exception("Cannot access the file : " + file_path.name)
+                    # raise Exception("Cannot access the file : " + file_path.name)
 
-                print("filename_actual    = " + filename_actual)
-                logging.info("filename_actual   = " + filename_actual)
+                print("filename_actual    = " + self.filename_actual)
+                logging.info("filename_actual   = " + self.filename_actual)
 
-                self.processing_new_file.emit(filename_actual, filename_intended)
+                self.processing_new_file.emit(self.filename_actual, self.filename_intended)
 
-                # Ascertain what type of content the file contains, that is;
-                #
-                #   - slide
-                #   - plot
-                #   - code
-                #   - html
-                #
-                # How can we do this? We could use the metadata from the file_list.txt file, or we could use the JSON
-                # encoded metadata which is stored inside the file.
+                self._process_entry()
 
-                match file_type.lower():
 
-                    case "slide":
+    @abstractmethod
+    def _set_values(self, row):
 
-                        # Instruct PanelDisplay to configure itself to display slides, if it isn't doing so already.
-                        #
-                        # It is recommended practice to use signals and slots to interact with the GUI.
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
-                        logging.info("About to emit signal : configure_for_slide")
-                        self.configure_for_slide.emit(filename_actual, filename_intended)
-                        logging.info("Have emitted signal : configure_for_slide")
 
-                    case "plot":
+        print(nameMethod + " : Enter")
+        print(nameMethod + " : Exit")
 
-                        # Instruct PanelDisplay to configure itself to display plots, if it isn't doing so already.
+        pass
 
-                        logging.info("About to emit signal : configure_for_plot")
-                        self.configure_for_plot.emit(filename_actual, filename_intended)
 
-                    case "code":
+    @abstractmethod
+    def _process_entry(self, file_path):
 
-                        # Instruct PanelDisplay to configure itself to display code, if it isn't doing so already.
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
-                        logging.info("About to emit signal : configure_for_code")
-                        self.configure_for_code.emit(filename_actual, filename_intended)
 
-                    case "html":
+        print(nameMethod + " : Enter")
+        print(nameMethod + " : Exit")
 
-                        logging.info("About to emit signal : configure_for_html")
-                        self.configure_for_html.emit(filename_actual, filename_intended)
-
-                    case _:
-
-                        logging.info("Unknown file type.")
-
-                logging.info("About to sleep for " + str(float(duration)) + " seconds")
-                time.sleep(float(duration))
+        pass

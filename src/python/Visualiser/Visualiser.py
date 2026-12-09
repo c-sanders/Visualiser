@@ -1,65 +1,78 @@
-import   sys
-from     pathlib import Path
-from     PySide6.QtCore \
-import (
-        QTimer
-       )
+import sys
+from   pathlib import Path
+
 from   PySide6.QtWidgets \
 import (
-        QApplication,
-        QWidget,
-        QVBoxLayout,
-        QPushButton
+        QApplication
        )
 
 import Config.SettingsConfig
 import Panels.MainWindow
 
 
-for path in sys.path:
+def main():
 
-    print(path)
+    display_path_settings()
 
-# Save these in a global location so that the QTermWidget has access to them.
+    configure_environment()
 
-Config.SettingsConfig.settings.stdout = sys.stdout
-Config.SettingsConfig.settings.stdin  = sys.stdin
-Config.SettingsConfig.settings.stderr = sys.stderr
+    return_code = start_program(sys.argv)
 
-# --------------------------------------------------
-# Run the application
-# --------------------------------------------------
+    sys.exit(return_code)
 
-app = QApplication(sys.argv)
 
-if False:
+def display_path_settings():
 
-    app.setStyle("Fusion")
+    # Display on the screen, all the entries in the path.
 
-    stylesheet_path = Path(__file__).with_name("classic.qss")
+    for path in sys.path:
 
-    print("Stylesheet = " + str(stylesheet_path))
+        print(path)
 
-    app.setStyleSheet(
-       str(stylesheet_path.read_text(encoding="utf-8"))
+
+def configure_environment():
+
+    # Save the following settings in a global location so that the QTermWidget has access to them.
+
+    Config.SettingsConfig.settings.stdout = sys.stdout
+    Config.SettingsConfig.settings.stdin  = sys.stdin
+    Config.SettingsConfig.settings.stderr = sys.stderr
+
+
+def start_program(args):
+
+    # Start the program running.
+
+    app = QApplication(args)
+
+    if False:
+
+        app.setStyle("Fusion")
+
+        stylesheet_path = Path(__file__).with_name("classic.qss")
+
+        print("Stylesheet = " + str(stylesheet_path))
+
+        app.setStyleSheet(
+           str(stylesheet_path.read_text(encoding="utf-8"))
+        )
+
+    # Create a main window object, display it, and then start it running.
+
+    window = Panels.MainWindow.MainWindow()
+    window.showMaximized()
+
+    window.startWorkerThreads(Config.SettingsConfig.settings.raise_exception_on_error)
+
+    window.startup()
+
+    return_code = app.exec()
+
+    # The GUI has finished executing. Run through the program exit procedure.
+
+    print(
+        "About to exit with a return code of "
+        + str(return_code)
     )
 
-# Create a main window object, display it, and then start it running.
-
-window = Panels.MainWindow.MainWindow()
-window.showMaximized()
-
-window.startWorkerThreads(Config.SettingsConfig.settings.raise_exception_on_error)
-
-window.startup()
-
-return_code = app.exec()
-
-# The GUI has finished executing. Run through the program exit procedure.
-
-print(
-    "About to exit with a return code of "
-    + str(return_code)
-)
-
-sys.exit(return_code)
+    return return_code
