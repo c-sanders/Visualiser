@@ -59,8 +59,9 @@ from PIL import Image
 import Config.ObjectDirectory
 import Config.SettingsConfig
 
+import Workers.Worker_Update_Panel_Left
+import Workers.Worker_Update_Panel_Right
 import Workers.Worker_PortListen
-import Workers.Worker_UpdatePanels_Slides
 import Workers.Worker_GenerateFrames_QuaternionRotation
 
 from   Panels.PanelData_Slide        import PanelData_Slide
@@ -118,7 +119,9 @@ MainWindow \
 
             self.diagnostics.run_diagnostics()
 
-        self.worker = None
+        self.worker_thread_update_left_panel  = None
+        self.worker_thread_update_right_panel = None
+        self.worker_thread_port_listen        = None
 
         # TODO : Fix up the following when I get a chance.
 
@@ -300,9 +303,47 @@ MainWindow \
 
     def startWorkerThreads(self, raise_exception_on_error):
 
+        # Check to make sure that the worker thread which handles the following tasks, is not already running.
+        #
+        #   - updating the left frame display panel.
+
         if (
-            (self.worker is not None) and
-            (self.worker.isRunning())
+            (self.worker_thread_update_left_panel is not None) and
+            (self.worker_thread_update_left_panel.isRunning())
+           ):
+
+            if raise_exception_on_error:
+
+                raise Exception("An instance of the worker thread already appears to be running.")
+
+        else:
+
+            self.start_worker_thread_update_left_panel()
+
+        # Check to make sure that the worker thread which handles the following tasks, is not already running.
+        #
+        #   - updating the right frame display panel.
+
+        if (
+            (self.worker_thread_update_right_panel is not None) and
+            (self.worker_thread_update_right_panel.isRunning())
+           ):
+
+            if raise_exception_on_error:
+
+                raise Exception("An instance of the worker thread already appears to be running.")
+
+        else:
+
+            self.start_worker_thread_update_right_panel()
+
+        # Check to make sure that the worker thread which handles the following tasks, is not already running.
+        #
+        #   - listening .
+
+        if (
+            (self.worker_thread_port_listen is not None) and
+            (self.worker_thread_port_listen.isRunning())
            ):
 
             if raise_exception_on_error:
@@ -312,27 +353,40 @@ MainWindow \
         else:
 
             self.start_worker_thread_port_listener()
-            self.start_worker_thread()
 
 
-    def start_worker_thread(self):
+    def start_worker_thread_update_right_panel(self):
 
-        self.worker             = Workers.Worker_UpdatePanels_Slides.Worker_UpdatePanels_Slides()
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
+
+        print(nameMethod + ": Enter")
+
+        self.worker_thread_update_panel_right = Workers.Worker_Update_Panel_Right.Worker_Update_Panel_Right()
+
+        print(nameMethod + ": Exit")
+
+
+    def start_worker_thread_update_left_panel(self):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        self.worker_thread_update_panel_left = Workers.Worker_Update_Panel_Left.Worker_Update_Panel_Left()
 
         # Connect the appropriate signals to the appropriate slots.
 
-        self.worker.processing_new_file.connect \
+        self.worker_thread_update_panel_left.processing_new_file.connect \
         (
          self._display_filename_in_field
         )
 
-        self.worker.configure_for_slide.connect \
+        self.worker_thread_update_panel_left.configure_for_slide.connect \
         (
          self._configure_for_slide
         )
 
-        self.worker.configure_for_plot.connect \
+        self.worker_thread_update_panel_left.configure_for_plot.connect \
         (
          self._configure_for_plot
         )
@@ -341,54 +395,57 @@ MainWindow \
 
             # Update the panel which displays the plot, i.e. PanelPlot.
 
-            self.worker.update_panel_display.connect \
+            self.worker_update_left_panel.update_panel_display.connect \
             (
                 self.panel_frame_terminal.panel_display.update_plot
             )
 
             # Update the side panel which displays the data associated with the plot, i.e. PanelDisplayData.
 
-            self.worker.update_panel_display_data.connect \
+            self.worker_update_left_panel.update_panel_display_data.connect \
             (
                     self._update_panel_display_data
             )
 
-            self.worker.update_panel_display_slide.connect \
+            self.worker_update_left_panel.update_panel_display_slide.connect \
             (
                 self.panel_display_data_slide.update_panel
             )
 
-        # self.worker.update_angle.connect(
+        # self.worker_update_left_panel.update_angle.connect(
         #     lambda value:
         #     self.panel_display_data.angle_rotation.setText(value)
         # )
 
-        self.worker.start()
+        self.worker_thread_update_panel_left.start()
 
 
     def start_worker_thread_port_listener(self):
 
-        self.worker_port_listen = Workers.Worker_PortListen.Worker_PortListen(self.ip_address, self.tcp_port, self)
+        self.worker_thread_port_listen = Workers.Worker_PortListen.Worker_PortListen(self.ip_address, self.tcp_port, self)
 
-        self.worker_port_listen.processing_new_file.connect \
+        self.worker_thread_port_listen.processing_new_file.connect \
         (
             # self.panel_frame_terminal.panel_display.update_plot
             self._display_filename_in_field
         )
 
-        self.worker_port_listen.processing_new_file.connect \
+        self.worker_thread_port_listen.processing_new_file.connect \
         (
             # self.panel_frame_terminal.panel_display.update_plot
             self._configure_for_plot
         )
 
-        self.worker_port_listen.start()
+        self.worker_thread_port_listen.start()
 
 
     @Slot()
     def panel_settings_display(self):
 
-        print("Quaternion_rotation_visualiser::_panel_settings_display : Enter")
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        print(nameMethod + " : Enter")
 
         # Create the appropriate panel and display it.
 
@@ -403,7 +460,7 @@ MainWindow \
         self.panel_settings.raise_()
         self.panel_settings.activateWindow()
 
-        print("Quaternion_rotation_visualiser::_panel_settings_display : Exit")
+        print(nameMethod + " : Exit")
 
 
     @Slot()

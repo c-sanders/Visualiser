@@ -16,7 +16,7 @@ logging.basicConfig(
 )
 
 
-class Worker_Update_Right_Panel(Worker_UpdatePanels):
+class Worker_Update_Panel_Right(Worker_UpdatePanels):
 
     def _set_values(self, row):
 

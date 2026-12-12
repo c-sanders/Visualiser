@@ -15,8 +15,10 @@ logging.basicConfig(
     datefmt="%d-%b-%y %H:%M:%S",
 )
 
+# Worker_Update_Panel_Right
 
-class Worker_UpdatePanels_Slides(Worker_UpdatePanels):
+
+class Worker_Update_Panel_Left(Worker_UpdatePanels):
 
     def _set_values(self, row):
 
@@ -68,7 +70,7 @@ class Worker_UpdatePanels_Slides(Worker_UpdatePanels):
                 # It is recommended practice to use signals and slots to interact with the GUI.
 
                 print(nameMethod + " : About to emit signal : configure_for_slide")
-                self.configure_for_slide.emit(self.filename_actual, self.filename_intended)
+                self.configure_for_slide.emit(True, self.filename_actual, self.filename_intended)
                 print(nameMethod + " : Have emitted signal : configure_for_slide")
 
             case "plot":

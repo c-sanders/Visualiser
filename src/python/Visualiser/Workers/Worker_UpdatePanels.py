@@ -38,13 +38,15 @@ class QABCMeta(type(QThread), ABCMeta):
 class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
     # Define the signals that this class can emit.
+    #
+    # bool : If true then operate on the left panel, else operate on the right panel.
 
-    processing_new_file = Signal(str, str)
+    processing_new_file = Signal(bool, str, str)
 
-    configure_for_slide = Signal(str, str)
-    configure_for_plot  = Signal(str, str)
-    configure_for_code  = Signal(str, str)
-    configure_for_html  = Signal(str, str)
+    configure_for_slide = Signal(bool, str, str)
+    configure_for_plot  = Signal(bool, str, str)
+    configure_for_code  = Signal(bool, str, str)
+    configure_for_html  = Signal(bool, str, str)
 
 
     def __init__(self, parent=None):
@@ -156,7 +158,9 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                 print("filename_actual    = " + self.filename_actual)
                 logging.info("filename_actual   = " + self.filename_actual)
 
-                self.processing_new_file.emit(self.filename_actual, self.filename_intended)
+                # TODO : Fix the following line of code.
+
+                self.processing_new_file.emit(True, self.filename_actual, self.filename_intended)
 
                 self._process_entry()
 
