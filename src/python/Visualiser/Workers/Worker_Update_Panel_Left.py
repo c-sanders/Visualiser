@@ -8,19 +8,6 @@ import (
        )
 
 
-logging.basicConfig(
-    filename="./logs/Worker_UpdatePanels_Slides.log",
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    datefmt="%d-%b-%y %H:%M:%S",
-)
-
-# Worker_Update_Panel_Right
-
-
-logger_a = logging.getLogger("MainWindow_logger_a")
-
-
 class Worker_Update_Panel_Left(Worker_UpdatePanels):
 
     def __init__(self):
@@ -28,21 +15,48 @@ class Worker_Update_Panel_Left(Worker_UpdatePanels):
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger_a.info(nameMethod + " : Enter")
+        SUFFIX                       = "Left"
+        self.USE_LEFT_PANEL          = True
+
+        self.INDEX_FILENAME_INTENDED = 0
+        self.INDEX_FILE_TYPE         = 1
+        self.INDEX_DURATION          = 2
+
+        name_logger  = "Worker_Update_Panel_" + SUFFIX
+        name_logfile = "./logs/Worker_Update_Panel_" + SUFFIX + ".log"
+
+        self.setup_logger(name_logger, name_logfile)
+
+        self.logger.info(nameMethod + " : Enter")
 
         super().__init__()
-        self.set_logger(logger_a)
 
-        logger_a.info(nameMethod + " : Exit")
-
-
-    def test(self):
-
-        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+        self.logger.info(nameMethod + " : Exit")
 
 
-        logger_a.info(nameMethod + " : Enter")
-        logger_a.info(nameMethod + " : Exit")
+    def setup_logger(self,
+                     name_logger,
+                     name_logfile
+                    ):
+
+        self.logger = logging.getLogger(name_logger)
+
+        self.logger.setLevel(logging.INFO)
+
+        formatter_logger = logging.Formatter(
+            fmt="%(asctime)s - %(message)s",
+            datefmt="%d-%b-%Y %H:%M:%S"
+        )
+
+        handler_logger = logging.FileHandler(name_logfile)
+
+        handler_logger.setLevel(logging.INFO)
+
+        handler_logger.setFormatter(formatter_logger)
+
+        # Attach handlers to their respective loggers.
+
+        self.logger.addHandler(handler_logger)
 
 
     # def run(self):
@@ -50,11 +64,11 @@ class Worker_Update_Panel_Left(Worker_UpdatePanels):
         # nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        # logger_a.info(nameMethod + " : Enter")
+        # logger.info(nameMethod + " : Enter")
 
         # super().run()
 
-        # logger_a.info(nameMethod + " : Exit")
+        # logger.info(nameMethod + " : Exit")
 
 
     def _set_values(self, row):
@@ -64,9 +78,9 @@ class Worker_Update_Panel_Left(Worker_UpdatePanels):
 
         print(nameMethod + " : Enter")
 
-        self.filename_intended = str(row[0]).strip()
-        self.file_type         = str(row[1]).strip()
-        self.duration          = str(row[2]).strip()
+        self.filename_intended = str(row[self.INDEX_FILENAME_INTENDED]).strip()
+        self.file_type         = str(row[self.INDEX_FILE_TYPE]).strip()
+        self.duration          = str(row[self.INDEX_DURATION]).strip()
 
         print(nameMethod + " : self.filename_intended = " + self.filename_intended)
         print(nameMethod + " : self.file_type         = " + self.file_type)
@@ -84,9 +98,8 @@ class Worker_Update_Panel_Left(Worker_UpdatePanels):
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger_a.info(nameMethod + " : @-@-@")
-        logger_a.info(nameMethod + " : Enter")
-        logger_a.info(nameMethod + " : File type = " + str(self.file_type))
+        self.logger.info(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : File type = " + str(self.file_type))
 
         # Ascertain what type of content the file contains, that is;
         #
@@ -106,32 +119,32 @@ class Worker_Update_Panel_Left(Worker_UpdatePanels):
                 #
                 # It is recommended practice to use signals and slots to interact with the GUI.
 
-                logger_a.info(nameMethod + " : About to emit signal : configure_for_slide")
-                self.configure_for_slide.emit(True, self.filename_actual, self.filename_intended)
-                logger_a.info(nameMethod + " : Have emitted signal : configure_for_slide")
+                self.logger.info(nameMethod + " : About to emit signal : configure_for_slide")
+                self.configure_for_slide.emit(self.USE_LEFT_PANEL, self.filename_actual, self.filename_intended)
+                self.logger.info(nameMethod + " : Have emitted signal : configure_for_slide")
 
             case "plot":
 
                 # Instruct PanelDisplay to configure itself to display plots, if it isn't doing so already.
 
-                logger_a.info(nameMethod + " : About to emit signal : configure_for_plot")
-                self.configure_for_plot.emit(True, self.filename_actual, self.filename_intended)
+                self.logger.info(nameMethod + " : About to emit signal : configure_for_plot")
+                self.configure_for_plot.emit(self.USE_LEFT_PANEL, self.filename_actual, self.filename_intended)
 
             case "code":
 
                 # Instruct PanelDisplay to configure itself to display code, if it isn't doing so already.
 
-                logging.info("About to emit signal : configure_for_code")
+                self.logger.info("About to emit signal : configure_for_code")
                 self.configure_for_code.emit(filename_actual, filename_intended)
 
             case "html":
 
-                logging.info("About to emit signal : configure_for_html")
+                self.logger.info("About to emit signal : configure_for_html")
                 self.configure_for_html.emit(filename_actual, filename_intended)
 
             case _:
 
-                logging.info("Unknown file type.")
+                self.logger.info("Unknown file type.")
 
-        logging.info("About to sleep for " + str(float(self.duration)) + " seconds")
+        self.logger.info(nameMethod + " : About to sleep for " + str(float(self.duration)) + " seconds")
         time.sleep(float(self.duration))

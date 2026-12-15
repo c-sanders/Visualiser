@@ -55,8 +55,6 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
         self.parent = parent
 
-        self.logger            = None
-
         self.filename_intended = None
         self.file_type         = None
         self.duration          = None
@@ -71,9 +69,9 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
         self.logger.info(nameMethod + " : Exit")
 
 
-    def set_logger(self, logger):
+    # def set_logger(self, logger):
 
-        self.logger = logger
+        # self.logger = logger
 
 
     def run(self):
@@ -185,7 +183,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                 self._process_entry()
 
 
-        logger.info(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     @abstractmethod

@@ -402,13 +402,13 @@ MainWindow \
 
         self.worker_thread_update_panel_left = Workers.Worker_Update_Panel_Left.Worker_Update_Panel_Left()
 
-        logger_a.info(nameMethod + " : self.worker_thread_update_panel_left = " + str(self.worker_thread_update_panel_left))
-        logger_a.info(nameMethod + " : Type of self.worker_thread_update_panel_left = " + str(type(self.worker_thread_update_panel_left)))
+        # logger_a.info(nameMethod + " : self.worker_thread_update_panel_left = " + str(self.worker_thread_update_panel_left))
+        # logger_a.info(nameMethod + " : Type of self.worker_thread_update_panel_left = " + str(type(self.worker_thread_update_panel_left)))
 
-        self.worker_thread_update_panel_left.test()
-        self.worker_thread_update_panel_left.test_base()
+        # self.worker_thread_update_panel_left.test()
+        # self.worker_thread_update_panel_left.test_base()
 
-        logger_a.info(nameMethod + " : Worker object valid : " + str(shiboken6.isValid(self.worker_thread_update_panel_left)))
+        # logger_a.info(nameMethod + " : Worker object valid : " + str(shiboken6.isValid(self.worker_thread_update_panel_left)))
 
         # self.worker_thread_update_panel_left.processing_new_file()
         # self.worker_thread_update_panel_left.processing_new_file.emit()
@@ -473,6 +473,25 @@ MainWindow \
         logger_b.info(nameMethod + " : Enter")
 
         self.worker_thread_update_panel_right = Workers.Worker_Update_Panel_Right.Worker_Update_Panel_Right()
+
+        # Connect the appropriate signals to the appropriate slots.
+
+        self.worker_thread_update_panel_right.processing_new_file.connect \
+        (
+         self._display_filename_in_field
+        )
+
+        self.worker_thread_update_panel_right.configure_for_slide.connect \
+        (
+         self._configure_for_slide
+        )
+
+        self.worker_thread_update_panel_right.configure_for_plot.connect \
+        (
+         self._configure_for_plot
+        )
+
+        self.worker_thread_update_panel_right.start()
 
         print(nameMethod + ": Exit")
         logger_b.info(nameMethod + " : Exit")
@@ -602,21 +621,11 @@ MainWindow \
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
 
 
-        logging.info(nameMethod + " : Enter")
-        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
-        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
-        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
-        print(nameMethod + " : Enter")
+        logger_slot_configure_for_slide.info(nameMethod + " : Enter")
 
-        print(nameMethod + " : target_panel_left = " + str(target_panel_left))
-        logging.info(nameMethod + " : filename_actual = " + filename_actual)
-        print(nameMethod + " : filename_actual = " + filename_actual)
-        logging.info(nameMethod + " : filename_intended = " + filename_intended)
-        print(nameMethod + " : filename_intended = " + filename_intended)
-
-        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
-        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
-        print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+        logger_slot_configure_for_slide.info(nameMethod + " : target_panel_left = " + str(target_panel_left))
+        logger_slot_configure_for_slide.info(nameMethod + " : filename_actual = " + filename_actual)
+        logger_slot_configure_for_slide.info(nameMethod + " : filename_intended = " + filename_intended)
 
         # Inform the following panels that the signal has been received;
         #
@@ -624,7 +633,7 @@ MainWindow \
         #   - PanelDisplayTerminal / PanelDisplay
 
         self.panel_display_data_slide.update_panel(filename_intended)
-        self.panel_frame_terminal.update_panel(filename_actual)
+        self.panel_frame_terminal.update_panel(target_panel_left, filename_actual)
 
         logging.info(nameMethod + " : Exit")
 
