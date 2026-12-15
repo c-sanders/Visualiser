@@ -25,7 +25,7 @@ class PanelFrameTerminal(QFrame):
     # Invoked by : MainWindow::_configure_for_plot
 
     @Slot(str)
-    def update_panel(self, filename):
+    def update_panel(self, target_panel_left, filename):
 
         nameMethod = "PanelDisplayTerminal::update_panel"
 
@@ -43,8 +43,13 @@ class PanelFrameTerminal(QFrame):
         print(";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;")
         print(";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;")
 
-        self.panel_frame_a.update_panel(filename)
-        self.panel_frame_b.update_panel(filename)
+        if target_panel_left:
+
+            self.panel_frame_a.update_panel(filename)
+
+        else:
+
+            self.panel_frame_b.update_panel(filename)
 
         print(nameMethod + " : Exit")
 

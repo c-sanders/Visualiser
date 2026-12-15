@@ -9,6 +9,8 @@ import shutil
 from   pathlib import Path
 import logging
 
+import shiboken6
+
 from   PySide6.QtCore \
 import (
         Qt,
@@ -83,6 +85,37 @@ logging.basicConfig(
     datefmt="%d-%b-%y %H:%M:%S",
 )
 
+logger_a = logging.getLogger("MainWindow_logger_a")
+logger_b = logging.getLogger("MainWindow_logger_b")
+logger_slot_configure_for_slide = logging.getLogger("MainWindow_Slot_configure_for_slide")
+
+logger_a.setLevel(logging.INFO)
+logger_b.setLevel(logging.INFO)
+logger_slot_configure_for_slide.setLevel(logging.INFO)
+
+formatter_logger = logging.Formatter(
+    fmt="%(asctime)s - %(message)s",
+    datefmt="%d-%b-%Y %H:%M:%S"
+)
+
+handler_logger_a = logging.FileHandler("./logs/log_a.txt")
+handler_logger_b = logging.FileHandler("./logs/log_b.txt")
+handler_logger_slot_configure_for_slide = logging.FileHandler("./logs/log_slot_configure_for_slide.txt")
+
+handler_logger_a.setLevel(logging.INFO)
+handler_logger_b.setLevel(logging.INFO)
+handler_logger_slot_configure_for_slide.setLevel(logging.INFO)
+
+handler_logger_a.setFormatter(formatter_logger)
+handler_logger_b.setFormatter(formatter_logger)
+handler_logger_slot_configure_for_slide.setFormatter(formatter_logger)
+
+# Attach handlers to their respective loggers.
+
+logger_a.addHandler(handler_logger_a)
+logger_b.addHandler(handler_logger_b)
+logger_slot_configure_for_slide.addHandler(handler_logger_slot_configure_for_slide)
+
 
 class \
 MainWindow \
@@ -94,11 +127,11 @@ MainWindow \
 
         if Config.ObjectDirectory.object_directory is None:
 
-            raise Exception("The service objects directory doesn't appear to exist.")
-
-        Config.ObjectDirectory.object_directory.main_window = self
+            raise RuntimeError("The service objects directory doesn't appear to exist.")
 
         super().__init__(parent)
+
+        Config.ObjectDirectory.object_directory.main_window = self
 
         self.diagnostics = Diagnostics.Diagnostics.Diagnostics()
 
@@ -316,6 +349,10 @@ MainWindow \
 
                 raise Exception("An instance of the worker thread already appears to be running.")
 
+            else:
+
+                logger_a.info(nameMethod + " : An instance of the worker thread already appears to be running.")
+
         else:
 
             self.start_worker_thread_update_left_panel()
@@ -355,24 +392,26 @@ MainWindow \
             self.start_worker_thread_port_listener()
 
 
-    def start_worker_thread_update_right_panel(self):
-
-        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
-
-
-        print(nameMethod + ": Enter")
-
-        self.worker_thread_update_panel_right = Workers.Worker_Update_Panel_Right.Worker_Update_Panel_Right()
-
-        print(nameMethod + ": Exit")
-
-
     def start_worker_thread_update_left_panel(self):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
+        print(nameMethod + ": Enter")
+        logger_a.info(nameMethod + " : Enter")
+
         self.worker_thread_update_panel_left = Workers.Worker_Update_Panel_Left.Worker_Update_Panel_Left()
+
+        logger_a.info(nameMethod + " : self.worker_thread_update_panel_left = " + str(self.worker_thread_update_panel_left))
+        logger_a.info(nameMethod + " : Type of self.worker_thread_update_panel_left = " + str(type(self.worker_thread_update_panel_left)))
+
+        self.worker_thread_update_panel_left.test()
+        self.worker_thread_update_panel_left.test_base()
+
+        logger_a.info(nameMethod + " : Worker object valid : " + str(shiboken6.isValid(self.worker_thread_update_panel_left)))
+
+        # self.worker_thread_update_panel_left.processing_new_file()
+        # self.worker_thread_update_panel_left.processing_new_file.emit()
 
         # Connect the appropriate signals to the appropriate slots.
 
@@ -417,7 +456,27 @@ MainWindow \
         #     self.panel_display_data.angle_rotation.setText(value)
         # )
 
+        logger_a.info(nameMethod + " : About to start the thread running.")
+
         self.worker_thread_update_panel_left.start()
+
+
+        logger_a.info(nameMethod + " : Exit")
+
+
+    def start_worker_thread_update_right_panel(self):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        print(nameMethod + ": Enter")
+        logger_b.info(nameMethod + " : Enter")
+
+        self.worker_thread_update_panel_right = Workers.Worker_Update_Panel_Right.Worker_Update_Panel_Right()
+
+        print(nameMethod + ": Exit")
+        logger_b.info(nameMethod + " : Exit")
+
 
 
     def start_worker_thread_port_listener(self):
@@ -498,7 +557,7 @@ MainWindow \
 
 
     @Slot(str)
-    def _display_filename_in_field(self, filename_actual, filename_intended):
+    def _display_filename_in_field(self, target_panel_left, filename_actual, filename_intended):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
 
@@ -512,6 +571,7 @@ MainWindow \
         print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
         print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
 
+        print(nameMethod + " : target_panel_left = " + str(target_panel_left))
         print(nameMethod + " : filename_actual   = " + filename_actual)
         print(nameMethod + " : filename_intended = " + filename_intended)
 
@@ -537,7 +597,7 @@ MainWindow \
         logging.info(nameMethod + " : Exit")
 
 
-    def _configure_for_slide(self, filename_actual, filename_intended):
+    def _configure_for_slide(self, target_panel_left, filename_actual, filename_intended):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
 
@@ -548,6 +608,7 @@ MainWindow \
         print(nameMethod + " : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
         print(nameMethod + " : Enter")
 
+        print(nameMethod + " : target_panel_left = " + str(target_panel_left))
         logging.info(nameMethod + " : filename_actual = " + filename_actual)
         print(nameMethod + " : filename_actual = " + filename_actual)
         logging.info(nameMethod + " : filename_intended = " + filename_intended)
@@ -568,14 +629,20 @@ MainWindow \
         logging.info(nameMethod + " : Exit")
 
 
-    def _configure_for_plot(self, filename):
+    def _configure_for_plot(self, target_panel_left, filename):
 
         nameMethod = "MainWindow::_configure_for_plot"
 
 
-        print(nameMethod + " : Enter")
+        # print(nameMethod + " : Enter")
 
-        print(nameMethod + " : filename = " + filename)
+        if target_panel_left:
+
+            logger_slot_configure_for_slide.info(nameMethod + " : Left  -> " + filename)
+
+        else:
+
+            logger_slot_configure_for_slide.info(nameMethod + " : Right -> " + filename)
 
         # Inform the following panels that the signal has been received;
         #
@@ -583,13 +650,13 @@ MainWindow \
         #   - PanelDisplayTerminal / PanelDisplay
 
         self.panel_display_data_plot.update_panel(filename)
-        self.panel_frame_terminal.update_panel(filename)
+        self.panel_frame_terminal.update_panel(target_panel_left, filename)
 
         self.layout.replaceWidget(self.panel_display_data_slide, self.panel_display_data_plot)
 
         self.panel_display_data_slide.hide()
 
-        print(nameMethod + " : Exit")
+        # logger_slot_configure_for_slide.info(nameMethod + " : Exit")
 
 
     # @Slot()

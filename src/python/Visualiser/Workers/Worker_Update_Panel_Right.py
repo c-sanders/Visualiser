@@ -15,8 +15,22 @@ logging.basicConfig(
     datefmt="%d-%b-%y %H:%M:%S",
 )
 
+logger_b = logging.getLogger("MainWindow_logger_b")
+
 
 class Worker_Update_Panel_Right(Worker_UpdatePanels):
+
+    def run(self):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        logger_b.info(nameMethod + " : Enter")
+
+        super().run(logger_b)
+
+        logger_b.info(nameMethod + " : Exit")
+
 
     def _set_values(self, row):
 

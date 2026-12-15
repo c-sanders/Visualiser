@@ -55,15 +55,33 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
         self.parent = parent
 
+        self.logger            = None
+
         self.filename_intended = None
         self.file_type         = None
         self.duration          = None
+
+
+    def test_base(self):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        self.logger.info(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Exit")
+
+
+    def set_logger(self, logger):
+
+        self.logger = logger
 
 
     def run(self):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
+
+        self.logger.info(nameMethod + " : Enter")
 
         index = 0
 
@@ -73,7 +91,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
             reader = csv.reader(file)
 
-            print("Have read the CSV file")
+            self.logger.info(nameMethod + " : Have read the CSV file")
             # print("Number of entries in the CSV file = " + len(reader))
 
             mode_block_comment = False
@@ -90,11 +108,11 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
                     continue
 
-                print("{{{{{")
-                print(row)
-                print("{{{{{")
-                print("Num of entries in row = " + str(len(row)))
-                print("{{{{{")
+                # print("{{{{{")
+                self.logger.info(row)
+                # print("{{{{{")
+                self.logger.info("Num of entries in row = " + str(len(row)))
+                # print("{{{{{")
 
                 if len(row) == 0:
 
@@ -106,19 +124,21 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
                     continue
 
-                if ((len(row)) >= 1) and (row[0].lstrip().startswith("/*")):
+                if ((len(row)) >= 1):
 
-                    print("### CSV entry : Have found a block comment start sequence - /*")
+                    if (row[0].lstrip().startswith("/*")):
 
-                    mode_block_comment = True
+                        print("### CSV entry : Have found a block comment start sequence - /*")
 
-                    continue
+                        mode_block_comment = True
 
-                if ((len(row)) >= 1) and (row[0].lstrip().startswith("#")):
+                        continue
 
-                    print("### CSV entry : Have found a line comment start sequence - #")
+                    if (row[0].lstrip().startswith("#")):
 
-                    continue
+                        print("### CSV entry : Have found a line comment start sequence - #")
+
+                        continue
 
                 self._set_values(row)
 
@@ -128,10 +148,10 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                 print(nameMethod + " : file_type         = ", self.file_type)
                 print(nameMethod + " : duration          = ", self.duration)
 
-                logging.info("==============================")
-                logging.info("filename_intended = " + self.filename_intended)
-                logging.info("file_type         = " + self.file_type)
-                logging.info("duration          = " + self.duration)
+                self.logger.info("==============================")
+                self.logger.info("filename_intended = " + self.filename_intended)
+                self.logger.info("file_type         = " + self.file_type)
+                self.logger.info("duration          = " + self.duration)
 
                 file_path = Path(self.filename_intended)
 
@@ -163,6 +183,9 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                 self.processing_new_file.emit(True, self.filename_actual, self.filename_intended)
 
                 self._process_entry()
+
+
+        logger.info(nameMethod + " : Exit")
 
 
     @abstractmethod
