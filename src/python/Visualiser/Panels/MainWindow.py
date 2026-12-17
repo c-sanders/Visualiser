@@ -616,15 +616,15 @@ MainWindow \
         logging.info(nameMethod + " : Exit")
 
 
-    def _configure_for_slide(self, target_panel_left, filename_actual, filename_intended):
+    def _configure_for_slide(self, target_panel, filename_actual, filename_intended):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
 
 
         logger_slot_configure_for_slide.info(nameMethod + " : Enter")
 
-        logger_slot_configure_for_slide.info(nameMethod + " : target_panel_left = " + str(target_panel_left))
-        logger_slot_configure_for_slide.info(nameMethod + " : filename_actual = " + filename_actual)
+        logger_slot_configure_for_slide.info(nameMethod + " : target_panel      = " + target_panel)
+        logger_slot_configure_for_slide.info(nameMethod + " : filename_actual   = " + filename_actual)
         logger_slot_configure_for_slide.info(nameMethod + " : filename_intended = " + filename_intended)
 
         # Inform the following panels that the signal has been received;
@@ -633,7 +633,7 @@ MainWindow \
         #   - PanelDisplayTerminal / PanelDisplay
 
         self.panel_display_data_slide.update_panel(filename_intended)
-        self.panel_frame_terminal.update_panel(target_panel_left, filename_actual)
+        self.panel_frame_terminal.update_panel(target_panel, filename_actual)
 
         logging.info(nameMethod + " : Exit")
 

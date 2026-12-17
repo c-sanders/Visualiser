@@ -8,17 +8,14 @@ import (
        )
 
 
+# This class is essentially a thin subclass of the class Worker_UpdatePanels
+
 class Worker_Update_Panel_Right(Worker_UpdatePanels):
 
-    SUFFIX                       = "Right"
-    USE_LEFT_PANEL               = False
+    TARGET_PANEL = "Right"
 
-    INDEX_FILENAME_INTENDED      = 3
-    INDEX_FILE_TYPE              = 4
-    INDEX_DURATION               = 5
-
-    NAME_LOGGER  = "Worker_Update_Panel_" + SUFFIX
-    NAME_LOGFILE = "./logs/Worker_Update_Panel_" + SUFFIX + ".log"
+    NAME_LOGGER  = "Worker_Update_Panel_" + TARGET_PANEL
+    NAME_LOGFILE = "./logs/Worker_Update_Panel_" + TARGET_PANEL + ".log"
 
 
     def __init__(self):
@@ -26,7 +23,11 @@ class Worker_Update_Panel_Right(Worker_UpdatePanels):
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        self.setup_logger(self.NAME_LOGGER, self.NAME_LOGFILE)
+        self.setup_logger( \
+
+          self.NAME_LOGGER,
+          self.NAME_LOGFILE
+        )
 
         self.logger.info(nameMethod + " : Enter")
 

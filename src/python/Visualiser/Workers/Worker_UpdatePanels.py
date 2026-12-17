@@ -81,6 +81,13 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
         self.logger.info(nameMethod + " : Enter")
 
+        if (
+            (self.TARGET_PANEL.lower() != "left") and
+            (self.TARGET_PANEL.lower() != "right")
+            ):
+
+            raise Exception(nameMethod + " : Invalid value for the target panel : " + self.TARGET_PANEL)
+
         index = 0
 
         # Open the file which contains the list of files.
@@ -186,30 +193,6 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
         self.logger.info(nameMethod + " : Exit")
 
 
-    @abstractmethod
-    def _set_values(self, row):
-
-        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
-
-
-        print(nameMethod + " : Enter")
-        print(nameMethod + " : Exit")
-
-        pass
-
-
-    @abstractmethod
-    def _process_entry(self, file_path):
-
-        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
-
-
-        print(nameMethod + " : Enter")
-        print(nameMethod + " : Exit")
-
-        pass
-
-
     def setup_logger(self,
                      name_logger,
                      name_logfile
@@ -254,9 +237,17 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
         print(nameMethod + " : Enter")
 
-        self.filename_intended = str(row[self.INDEX_FILENAME_INTENDED]).strip()
-        self.file_type         = str(row[self.INDEX_FILE_TYPE]).strip()
-        self.duration          = str(row[self.INDEX_DURATION]).strip()
+        if self.TARGET_PANEL.lower() == "left":
+
+            self.filename_intended = str(row[0]).strip()
+            self.file_type         = str(row[1]).strip()
+            self.duration          = str(row[2]).strip()
+
+        elif self.TARGET_PANEL.lower() == "right":
+
+            self.filename_intended = str(row[3]).strip()
+            self.file_type         = str(row[4]).strip()
+            self.duration          = str(row[5]).strip()
 
         print(nameMethod + " : self.filename_intended = " + self.filename_intended)
         print(nameMethod + " : self.file_type         = " + self.file_type)
@@ -293,10 +284,10 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
                 # Instruct PanelDisplay to configure itself to display slides, if it isn't doing so already.
                 #
-                # It is recommended practice to use signals and slots to interact with the GUI.
+                # Recommended practice is to use signals and slots to interact with the GUI.
 
                 self.logger.info(nameMethod + " : About to emit signal : configure_for_slide")
-                self.configure_for_slide.emit(self.USE_LEFT_PANEL, self.filename_actual, self.filename_intended)
+                self.configure_for_slide.emit(self.TARGET_PANEL, self.filename_actual, self.filename_intended)
                 self.logger.info(nameMethod + " : Have emitted signal : configure_for_slide")
 
             case "plot":
@@ -304,7 +295,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                 # Instruct PanelDisplay to configure itself to display plots, if it isn't doing so already.
 
                 self.logger.info(nameMethod + " : About to emit signal : configure_for_plot")
-                self.configure_for_plot.emit(self.USE_LEFT_PANEL, self.filename_actual, self.filename_intended)
+                self.configure_for_plot.emit(self.TARGET_PANEL, self.filename_actual, self.filename_intended)
 
             case "code":
 
