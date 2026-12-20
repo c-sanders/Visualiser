@@ -20,14 +20,6 @@ import (
 import Config.SettingsConfig
 
 
-logging.basicConfig(
-    filename="./logs/Worker_UpdatePanels.log",
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    datefmt="%d-%b-%y %H:%M:%S",
-)
-
-
 class QABCMeta(type(QThread), ABCMeta):
 
     pass
@@ -41,12 +33,12 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
     #
     # bool : If true then operate on the left panel, else operate on the right panel.
 
-    processing_new_file = Signal(bool, str, str)
+    processing_new_file = Signal(bool   , str, str)
 
-    configure_for_slide = Signal(bool, str, str)
-    configure_for_plot  = Signal(bool, str, str)
-    configure_for_code  = Signal(bool, str, str)
-    configure_for_html  = Signal(bool, str, str)
+    configure_for_slide = Signal(str, str, str)
+    configure_for_plot  = Signal(str, str, str)
+    configure_for_code  = Signal(str, str, str)
+    configure_for_html  = Signal(str, str, str)
 
 
     def __init__(self, parent=None):
@@ -54,6 +46,8 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
         super().__init__(parent)
 
         self.parent = parent
+
+        self._setup_logger()
 
         self.filename_intended = None
         self.file_type         = None
@@ -69,9 +63,27 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
         self.logger.info(nameMethod + " : Exit")
 
 
-    # def set_logger(self, logger):
+    def _setup_logger(self):
 
-        # self.logger = logger
+        self.logger = logging.getLogger("Worker_UpdatePanels")
+
+        self.logger.setLevel(logging.INFO)
+
+        formatter_logger = logging.Formatter(
+            fmt="%(asctime)s - %(message)s",
+            datefmt="%d-%b-%Y %H:%M:%S"
+        )
+
+        handler_logger = logging.FileHandler("./logs/Worker_UpdatePanels.log")
+        handler_logger.setFormatter(formatter_logger)
+
+        handler_logger.setLevel(logging.INFO)
+
+        handler_logger.setFormatter(formatter_logger)
+
+        # Attach handlers to their respective loggers.
+
+        self.logger.addHandler(handler_logger)
 
 
     def run(self):
@@ -80,13 +92,6 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
 
         self.logger.info(nameMethod + " : Enter")
-
-        if (
-            (self.TARGET_PANEL.lower() != "left") and
-            (self.TARGET_PANEL.lower() != "right")
-            ):
-
-            raise Exception(nameMethod + " : Invalid value for the target panel : " + self.TARGET_PANEL)
 
         index = 0
 
@@ -101,7 +106,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
             mode_block_comment = False
 
-            # Process all of the lines in the CSV file, one at a time.
+            # Process all the lines in the CSV file, one at a time.
 
             for row in reader:
 
@@ -113,11 +118,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
                     continue
 
-                # print("{{{{{")
-                self.logger.info(row)
-                # print("{{{{{")
-                self.logger.info("Num of entries in row = " + str(len(row)))
-                # print("{{{{{")
+                self.logger.info("# " + str(len(row)) + " # " + str(row))
 
                 if len(row) == 0:
 
@@ -129,7 +130,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
                     continue
 
-                if ((len(row)) >= 1):
+                if (len(row) >= 1):
 
                     if (row[0].lstrip().startswith("/*")):
 
@@ -145,50 +146,147 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
                         continue
 
-                self._set_values(row)
+                if (len(row) == 6):
 
-                print("### CSV entry : " + str(self.filename_intended) + " : " + str(self.file_type) + " : " + str(self.duration))
+                    # self.process
 
-                print(nameMethod + " : filename_intended = ", self.filename_intended)
-                print(nameMethod + " : file_type         = ", self.file_type)
-                print(nameMethod + " : duration          = ", self.duration)
+                    # self._set_values(row)
 
-                self.logger.info("==============================")
-                self.logger.info("filename_intended = " + self.filename_intended)
-                self.logger.info("file_type         = " + self.file_type)
-                self.logger.info("duration          = " + self.duration)
+                    print("### CSV entry : " + str(self.filename_intended) + " : " + str(self.file_type) + " : " + str(self.duration))
 
-                file_path = Path(self.filename_intended)
+                    self.logger.info(nameMethod + " : About to invoke self._process_entry_for_panel for the left panel")
 
-                if (file_path.is_file()) and (os.access(file_path, os.R_OK)):
+                    self._process_entry_for_panel( \
 
-                    self.filename_actual = self.filename_intended
+                        "left",
+                        str(row[0]).strip(),
+                        str(row[1]).strip(),
+                        str(row[2]).strip()
+                    )
 
-                    print(nameMethod + " : File success = " + self.filename_intended)
+                    self.logger.info(nameMethod + " : About to invoke self._process_entry_for_panel for the right panel")
 
-                    logging.info("File success : " + self.filename_intended)
+                    self._process_entry_for_panel( \
 
-                else:
+                        "right",
+                        str(row[3]).strip(),
+                        str(row[4]).strip(),
+                        str(row[5]).strip()
+                    )
 
-                    # Either the file doesn't exist, or we seem to be having trouble accessing it.
+                    panel_left_duration  = -1
+                    panel_right_duration = -1
 
-                    logging.info("File FAILURE : " + self.filename_intended)
+                    try:
 
-                    self.filename_actual = "./images/slides/png/slide_file_not_found.png"
+                        panel_left_duration  = float(row[2])
 
-                    # if Config.SettingsConfig.settings.raise_exception_file_error:
+                    except (ValueError, TypeError):
 
-                    # raise Exception("Cannot access the file : " + file_path.name)
+                        pass
 
-                print("filename_actual    = " + self.filename_actual)
-                logging.info("filename_actual   = " + self.filename_actual)
+                    try:
 
-                # TODO : Fix the following line of code.
+                        panel_right_duration = float(row[5])
 
-                self.processing_new_file.emit(True, self.filename_actual, self.filename_intended)
+                    except (ValueError, TypeError):
 
-                self._process_entry()
+                        pass
 
+                    if (
+                        (panel_left_duration  == -1) and
+                        (panel_right_duration == -1)
+                       ):
+
+                            panel_duration = 1
+
+                    if (panel_left_duration == -1):
+
+                            duration = panel_right_duration
+
+                    else:
+
+                        if (panel_right_duration == -1):
+
+                            duration = panel_left_duration
+
+                        else:
+
+                            duration = max(panel_left_duration, panel_right_duration)
+
+                    # panel_right_duration = float((row[5]).strip())
+
+                    self.logger.info(nameMethod + " : duration = " + str(duration))
+
+                    self.logger.info(nameMethod + " : About to sleep for " + str(float(duration)) + " seconds")
+                    time.sleep(duration)
+
+                # End : if (len(row) == 6):
+
+        self.logger.info(nameMethod + " : Exit")
+
+
+    def _process_entry_for_panel(self,
+
+        panel_target,
+        filename_intended,
+        file_type,
+        duration,
+        ):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        print(nameMethod + " : filename_intended = ", filename_intended)
+        print(nameMethod + " : file_type         = ", file_type)
+        print(nameMethod + " : duration          = ", duration)
+
+        # self.logger.info("==============================")
+        # self.logger.info("filename_intended = " + self.filename_intended)
+        # self.logger.info("file_type         = " + self.file_type)
+        # self.logger.info("duration          = " + self.duration)
+
+        file_path = Path(filename_intended)
+
+        if (file_path.is_file()) and (os.access(file_path, os.R_OK)):
+
+            filename_actual = filename_intended
+
+            print(nameMethod + " : File success = " + filename_intended)
+
+            # logger.info("File success : " + self.filename_intended)
+
+        else:
+
+            # Either the file doesn't exist, or we seem to be having trouble accessing it.
+
+            logging.info("File FAILURE : " + filename_intended)
+
+            filename_actual = "./images/slides/png/slide_file_not_found.png"
+
+            # if Config.SettingsConfig.settings.raise_exception_file_error:
+
+            # raise Exception("Cannot access the file : " + file_path.name)
+
+        print("filename_actual    = " + filename_actual)
+        self.logger.info("filename_actual   = " + filename_actual)
+
+        # TODO : Fix the following line of code.
+
+        if panel_target.lower() == "left":
+
+            self.processing_new_file.emit(True, filename_actual, filename_intended)
+
+        else:
+
+            self.processing_new_file.emit(False, filename_actual, filename_intended)
+
+        self._process_entry(panel_target,
+
+            filename_actual,
+            filename_intended,
+            file_type,
+        )
 
         self.logger.info(nameMethod + " : Exit")
 
@@ -237,36 +335,38 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
         print(nameMethod + " : Enter")
 
-        if self.TARGET_PANEL.lower() == "left":
+        self.panel_left_filename_intended = str(row[0]).strip()
+        self.panel_left_file_type         = str(row[1]).strip()
+        self.panel_left_duration          = str(row[2]).strip()
 
-            self.filename_intended = str(row[0]).strip()
-            self.file_type         = str(row[1]).strip()
-            self.duration          = str(row[2]).strip()
+        self.panel_right_filename_intended = str(row[3]).strip()
+        self.panel_right_file_type         = str(row[4]).strip()
+        self.panel_right_duration          = str(row[5]).strip()
 
-        elif self.TARGET_PANEL.lower() == "right":
+        logger.info(nameMethod + " : self.panel_left_filename_intended = " + self.panel_left_filename_intended)
+        logger.info(nameMethod + " : self.panel_left_file_type         = " + self.panel_left_file_type)
+        logger.info(nameMethod + " : self.panel_left_duration          = " + self.panel_left_duration)
 
-            self.filename_intended = str(row[3]).strip()
-            self.file_type         = str(row[4]).strip()
-            self.duration          = str(row[5]).strip()
-
-        print(nameMethod + " : self.filename_intended = " + self.filename_intended)
-        print(nameMethod + " : self.file_type         = " + self.file_type)
-        print(nameMethod + " : self.duration          = " + self.duration)
-
-        logging.info(nameMethod + " : self.filename_intended = " + self.filename_intended)
-        logging.info(nameMethod + " : self.file_type         = " + self.file_type)
-        logging.info(nameMethod + " : self.duration          = " + self.duration)
+        logger.info(nameMethod + " : self.panel_right_filename_intended = " + self.panel_left_filename_intended)
+        logger.info(nameMethod + " : self.panel_right_file_type         = " + self.panel_left_file_type)
+        logger.info(nameMethod + " : self.panel_right_duration          = " + self.panel_left_duration)
 
         print(nameMethod + " : Exit")
 
 
-    def _process_entry(self):
+    def _process_entry(self,
+
+        panel_target,
+        filename_actual,
+        filename_intended,
+        file_type,
+        ):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        self.logger.info(nameMethod + " : Enter")
-        self.logger.info(nameMethod + " : File type = " + str(self.file_type))
+        # self.logger.info(nameMethod + " : Enter")
+        # self.logger.info(nameMethod + " : File type = " + str(self.file_type))
 
         # Ascertain what type of content the file contains, that is;
         #
@@ -278,7 +378,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
         # How can we do this? We could use the metadata from the file_list.txt file, or we could use the JSON
         # encoded metadata which is stored inside the file.
 
-        match self.file_type.lower():
+        match file_type.lower():
 
             case "slide":
 
@@ -287,31 +387,30 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                 # Recommended practice is to use signals and slots to interact with the GUI.
 
                 self.logger.info(nameMethod + " : About to emit signal : configure_for_slide")
-                self.configure_for_slide.emit(self.TARGET_PANEL, self.filename_actual, self.filename_intended)
+                self.configure_for_slide.emit(panel_target, filename_actual, filename_intended)
                 self.logger.info(nameMethod + " : Have emitted signal : configure_for_slide")
 
             case "plot":
 
                 # Instruct PanelDisplay to configure itself to display plots, if it isn't doing so already.
 
-                self.logger.info(nameMethod + " : About to emit signal : configure_for_plot")
-                self.configure_for_plot.emit(self.TARGET_PANEL, self.filename_actual, self.filename_intended)
+                # self.logger.info(nameMethod + " : About to emit signal : configure_for_plot")
+                self.configure_for_plot.emit(panel_target, filename_actual, filename_intended)
 
             case "code":
 
                 # Instruct PanelDisplay to configure itself to display code, if it isn't doing so already.
 
                 self.logger.info("About to emit signal : configure_for_code")
-                self.configure_for_code.emit(filename_actual, filename_intended)
-
+                self.configure_for_code.emit(panel_target, filename_intended)
+#
             case "html":
 
                 self.logger.info("About to emit signal : configure_for_html")
-                self.configure_for_html.emit(filename_actual, filename_intended)
+                self.configure_for_html.emit(panel_target, filename_intended)
 
             case _:
 
-                self.logger.info("Unknown file type.")
+                self.logger.info("Unspecified or Unknown file type.")
 
-        self.logger.info(nameMethod + " : About to sleep for " + str(float(self.duration)) + " seconds")
-        time.sleep(float(self.duration))
+        self.logger.info(nameMethod + " : Exit")

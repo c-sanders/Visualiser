@@ -257,20 +257,7 @@ MainWindow \
 
         self.layout    = QHBoxLayout()
 
-        self.groupbox_file_current = QGroupBox()
-        self.layout_file_current = QHBoxLayout()
-        self.groupbox_file_current.setLayout(self.layout_file_current)
-        self.label_file_current          = QLabel("Current frame file actual :")
-        self.label_file_current_intended = QLabel("Current frame file intended :")
-        self.file_current          = QLineEdit()
-        self.file_current_intended = QLineEdit()
-        self.file_current.setReadOnly(True)
-        self.file_current_intended.setReadOnly(True)
-        # self.file_current.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.layout_file_current.addWidget(self.label_file_current)
-        self.layout_file_current.addWidget(self.file_current, stretch=1)
-        self.layout_file_current.addWidget(self.label_file_current_intended)
-        self.layout_file_current.addWidget(self.file_current_intended, stretch=1)
+
 
         pixmap = QPixmap("./images/slides/png/slide_2_1920_1080.png")
         label  = QLabel()
@@ -288,7 +275,6 @@ MainWindow \
         panelFrame.load_image_into_panel("./images/slides/png/slide_2_1920_1080.png")
 
         self.layout_top.addLayout(self.layout)
-        self.layout_top.addWidget(self.groupbox_file_current)
         # self.layout_top.addWidget(label)
 
         self.panel_display_data_slide = PanelData_Slide()
@@ -355,7 +341,7 @@ MainWindow \
 
         else:
 
-            self.start_worker_thread_update_left_panel()
+            self.start_worker_thread_update_panels()
 
         # Check to make sure that the worker thread which handles the following tasks, is not already running.
         #
@@ -372,7 +358,9 @@ MainWindow \
 
         else:
 
-            self.start_worker_thread_update_right_panel()
+            # self.start_worker_thread_update_right_panel()
+
+            pass
 
         # Check to make sure that the worker thread which handles the following tasks, is not already running.
         #
@@ -392,7 +380,7 @@ MainWindow \
             self.start_worker_thread_port_listener()
 
 
-    def start_worker_thread_update_left_panel(self):
+    def start_worker_thread_update_panels(self):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
@@ -400,7 +388,7 @@ MainWindow \
         print(nameMethod + ": Enter")
         logger_a.info(nameMethod + " : Enter")
 
-        self.worker_thread_update_panel_left = Workers.Worker_Update_Panel_Left.Worker_Update_Panel_Left()
+        self.worker_thread_update_panels = Workers.Worker_Update_Panel_Left.Worker_Update_Panel_Left()
 
         # logger_a.info(nameMethod + " : self.worker_thread_update_panel_left = " + str(self.worker_thread_update_panel_left))
         # logger_a.info(nameMethod + " : Type of self.worker_thread_update_panel_left = " + str(type(self.worker_thread_update_panel_left)))
@@ -415,17 +403,17 @@ MainWindow \
 
         # Connect the appropriate signals to the appropriate slots.
 
-        self.worker_thread_update_panel_left.processing_new_file.connect \
+        self.worker_thread_update_panels.processing_new_file.connect \
         (
          self._display_filename_in_field
         )
 
-        self.worker_thread_update_panel_left.configure_for_slide.connect \
+        self.worker_thread_update_panels.configure_for_slide.connect \
         (
          self._configure_for_slide
         )
 
-        self.worker_thread_update_panel_left.configure_for_plot.connect \
+        self.worker_thread_update_panels.configure_for_plot.connect \
         (
          self._configure_for_plot
         )
@@ -458,7 +446,7 @@ MainWindow \
 
         logger_a.info(nameMethod + " : About to start the thread running.")
 
-        self.worker_thread_update_panel_left.start()
+        self.worker_thread_update_panels.start()
 
 
         logger_a.info(nameMethod + " : Exit")
@@ -576,7 +564,12 @@ MainWindow \
 
 
     @Slot(str)
-    def _display_filename_in_field(self, target_panel_left, filename_actual, filename_intended):
+    def _display_filename_in_field(self,
+
+        target_panel_left,
+        filename_actual,
+        filename_intended
+    ):
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name) + " (Slot)"
 
@@ -603,9 +596,10 @@ MainWindow \
 
             # self.panel_display_terminal.panel_terminal.terminal.sendText("date +\"%H:%M:%S\" && echo \"Next file = " + filename + "\"\n")
             # self.panel_frame_terminal.panel_terminal.terminal.sendText(filename + " &> /dev/null\n")
-            self.file_current.setText(filename_actual)
-            self.file_current_intended.setText(filename_intended)
             # self.file_current.setText("Test message")
+
+            self.panel_frame_terminal.panel_left_file_current.setText(filename_actual)
+            self.panel_frame_terminal.panel_right_file_current.setText(filename_actual)
 
         print(nameMethod + " : self.file_current = " + self.file_current.text())
 

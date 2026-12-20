@@ -8,6 +8,8 @@ import (
         QFrame,
         QHBoxLayout,
         QVBoxLayout,
+        QGroupBox,
+        QLineEdit,
         QFormLayout,
         QLabel
        )
@@ -90,3 +92,27 @@ class PanelFrameTerminal(QFrame):
         self.layout_frames.addWidget(self.panel_frame_b, stretch=1)
         self.layout_top.addLayout(self.layout_frames,    stretch=1)
         self.layout_top.addWidget(self.panel_terminal,   stretch=1)
+
+        self.groupbox_file_current = QGroupBox()
+        self.layout_file_current = QHBoxLayout()
+        self.groupbox_file_current.setLayout(self.layout_file_current)
+        self.panel_left_label_file_current  = QLabel("Left panel - Current frame file intended :")
+        self.panel_right_label_file_current = QLabel("Right panel - Current frame file intended :")
+        self.panel_left_file_current        = QLineEdit()
+        self.panel_right_file_current       = QLineEdit()
+        self.panel_left_file_current.setReadOnly(True)
+        self.panel_right_file_current.setReadOnly(True)
+        # self.file_current.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+        self.layout_panel_left_file_details  = QVBoxLayout()
+        self.layout_panel_right_file_details = QVBoxLayout()
+
+        self.layout_file_current.addLayout(self.layout_panel_left_file_details)
+        self.layout_file_current.addLayout(self.layout_panel_right_file_details)
+
+        self.layout_panel_left_file_details.addWidget(self.panel_left_label_file_current)
+        self.layout_panel_left_file_details.addWidget(self.panel_left_file_current)
+        self.layout_panel_right_file_details.addWidget(self.panel_right_label_file_current)
+        self.layout_panel_right_file_details.addWidget(self.panel_right_file_current)
+
+        self.layout_top.addWidget(self.groupbox_file_current)
