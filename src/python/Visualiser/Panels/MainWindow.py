@@ -30,7 +30,6 @@ import (
         QFrame,
         QHBoxLayout,
         QVBoxLayout,
-        QGroupBox,
         QLineEdit,
         QLabel,
         QPlainTextEdit,
@@ -566,8 +565,7 @@ MainWindow \
     @Slot(str)
     def _display_filename_in_field(self,
 
-        target_panel_left,
-        filename_actual,
+        panel_target,
         filename_intended
     ):
 
@@ -583,29 +581,20 @@ MainWindow \
         print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
         print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
 
-        print(nameMethod + " : target_panel_left = " + str(target_panel_left))
-        print(nameMethod + " : filename_actual   = " + filename_actual)
+        print(nameMethod + " : panel_target      = " + panel_target)
         print(nameMethod + " : filename_intended = " + filename_intended)
 
-        if filename_actual == filename_intended:
+        if panel_target.lower() == "left":
 
-            self.file_current.setText(filename_actual)
-            self.file_current_intended.setText("")
+            if filename_intended.strip() != "":
 
-        else:
+                self.panel_frame_terminal.panel_left_file_current.setText(filename_intended)
 
-            # self.panel_display_terminal.panel_terminal.terminal.sendText("date +\"%H:%M:%S\" && echo \"Next file = " + filename + "\"\n")
-            # self.panel_frame_terminal.panel_terminal.terminal.sendText(filename + " &> /dev/null\n")
-            # self.file_current.setText("Test message")
+        if panel_target.lower() == "right":
 
-            self.panel_frame_terminal.panel_left_file_current.setText(filename_actual)
-            self.panel_frame_terminal.panel_right_file_current.setText(filename_actual)
+            if filename_intended.strip() != "":
 
-        print(nameMethod + " : self.file_current = " + self.file_current.text())
-
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+                self.panel_frame_terminal.panel_right_file_current.setText(filename_intended)
 
         logging.info(nameMethod + " : Exit")
 

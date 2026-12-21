@@ -33,7 +33,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
     #
     # bool : If true then operate on the left panel, else operate on the right panel.
 
-    processing_new_file = Signal(bool   , str, str)
+    processing_new_file = Signal(str, str)
 
     configure_for_slide = Signal(str, str, str)
     configure_for_plot  = Signal(str, str, str)
@@ -65,8 +65,10 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
     def _setup_logger(self):
 
-        self.logger = logging.getLogger("Worker_UpdatePanels")
+        self.logger         = logging.getLogger("Worker_UpdatePanels")
+        self.logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
 
+        self.logger.setLevel(logging.INFO)
         self.logger.setLevel(logging.INFO)
 
         formatter_logger = logging.Formatter(
@@ -76,15 +78,16 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
         handler_logger = logging.FileHandler("./logs/Worker_UpdatePanels.log")
         handler_logger.setFormatter(formatter_logger)
-
         handler_logger.setLevel(logging.INFO)
 
-        handler_logger.setFormatter(formatter_logger)
+        handler_logger_entries = logging.FileHandler("./logs/Worker_UpdatePanels_entries.log")
+        handler_logger_entries.setFormatter(formatter_logger)
+        handler_logger_entries.setLevel(logging.INFO)
 
         # Attach handlers to their respective loggers.
 
         self.logger.addHandler(handler_logger)
-
+        self.logger_entries.addHandler(handler_logger_entries)
 
     def run(self):
 
@@ -108,13 +111,21 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
             # Process all the lines in the CSV file, one at a time.
 
+            line_number = 0
+
             for row in reader:
 
+                line_number = line_number + 1
+
                 if mode_block_comment:
+
+                    self.logger_entries.info(f"Line {line_number:03d} : " + "Entry is part of a block comment.")
 
                     if ((len(row)) >= 1) and (row[0].lstrip().startswith("*/")):
 
                         mode_block_comment = False
+
+                        self.logger_entries.info("         - Block comment has ended.")
 
                     continue
 
@@ -126,7 +137,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                     #
                     # As a result, we should just ignore it and read the next line from the file.
 
-                    print("### CSV entry : This line appears to be empty.")
+                    self.logger_entries.info(f"Line {line_number:03d} : " + "Entry is empty.")
 
                     continue
 
@@ -134,15 +145,17 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
                     if (row[0].lstrip().startswith("/*")):
 
-                        print("### CSV entry : Have found a block comment start sequence - /*")
+                        self.logger_entries.info(f"Line {line_number:03d} : " + "Entry is part of a block comment.")
 
                         mode_block_comment = True
+
+                        self.logger_entries.info("         - Block comment has started.")
 
                         continue
 
                     if (row[0].lstrip().startswith("#")):
 
-                        print("### CSV entry : Have found a line comment start sequence - #")
+                        self.logger_entries.info(f"Line {line_number:03d} : " + "Entry is a line comment.")
 
                         continue
 
@@ -153,6 +166,8 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                     # self._set_values(row)
 
                     print("### CSV entry : " + str(self.filename_intended) + " : " + str(self.file_type) + " : " + str(self.duration))
+
+                    self.logger_entries.info(f"Line {line_number:03d} : " + str(row[0]).strip() + " : " + str(row[3]).strip())
 
                     self.logger.info(nameMethod + " : About to invoke self._process_entry_for_panel for the left panel")
 
@@ -169,7 +184,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
                     self._process_entry_for_panel( \
 
                         "right",
-                        str(row[3]).strip(),
+                        str(row[3]).strip() ,
                         str(row[4]).strip(),
                         str(row[5]).strip()
                     )
@@ -271,15 +286,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
         print("filename_actual    = " + filename_actual)
         self.logger.info("filename_actual   = " + filename_actual)
 
-        # TODO : Fix the following line of code.
-
-        if panel_target.lower() == "left":
-
-            self.processing_new_file.emit(True, filename_actual, filename_intended)
-
-        else:
-
-            self.processing_new_file.emit(False, filename_actual, filename_intended)
+        self.processing_new_file.emit(panel_target, filename_intended)
 
         self._process_entry(panel_target,
 

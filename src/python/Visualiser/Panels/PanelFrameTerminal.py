@@ -93,9 +93,11 @@ class PanelFrameTerminal(QFrame):
         self.layout_top.addLayout(self.layout_frames,    stretch=1)
         self.layout_top.addWidget(self.panel_terminal,   stretch=1)
 
-        self.groupbox_file_current = QGroupBox()
+        self.frame_file_current = QFrame()
+        self.groupbox_panel_left_file_current  = QGroupBox()
+        self.groupbox_panel_right_file_current = QGroupBox()
         self.layout_file_current = QHBoxLayout()
-        self.groupbox_file_current.setLayout(self.layout_file_current)
+        self.frame_file_current.setLayout(self.layout_file_current)
         self.panel_left_label_file_current  = QLabel("Left panel - Current frame file intended :")
         self.panel_right_label_file_current = QLabel("Right panel - Current frame file intended :")
         self.panel_left_file_current        = QLineEdit()
@@ -107,12 +109,18 @@ class PanelFrameTerminal(QFrame):
         self.layout_panel_left_file_details  = QVBoxLayout()
         self.layout_panel_right_file_details = QVBoxLayout()
 
-        self.layout_file_current.addLayout(self.layout_panel_left_file_details)
-        self.layout_file_current.addLayout(self.layout_panel_right_file_details)
+        self.groupbox_panel_left_file_current.setLayout(self.layout_panel_left_file_details)
+        self.groupbox_panel_right_file_current.setLayout(self.layout_panel_right_file_details)
+
+        self.layout_file_current.addWidget(self.groupbox_panel_left_file_current)
+        self.layout_file_current.addWidget(self.groupbox_panel_right_file_current)
+
+        # self.layout_file_current.addLayout(self.layout_panel_left_file_details)
+        # self.layout_file_current.addLayout(self.layout_panel_right_file_details)
 
         self.layout_panel_left_file_details.addWidget(self.panel_left_label_file_current)
         self.layout_panel_left_file_details.addWidget(self.panel_left_file_current)
         self.layout_panel_right_file_details.addWidget(self.panel_right_label_file_current)
         self.layout_panel_right_file_details.addWidget(self.panel_right_file_current)
 
-        self.layout_top.addWidget(self.groupbox_file_current)
+        self.layout_top.addWidget(self.frame_file_current)
