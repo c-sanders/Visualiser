@@ -88,18 +88,13 @@ class PanelFrameTerminal(QFrame):
 
         self.setLayout(self.layout_top)
 
-        self.layout_frames.addWidget(self.panel_frame_a, stretch=1)
-        self.layout_frames.addWidget(self.panel_frame_b, stretch=1)
-        self.layout_top.addLayout(self.layout_frames,    stretch=1)
-        self.layout_top.addWidget(self.panel_terminal,   stretch=1)
-
-        self.frame_file_current = QFrame()
-        self.groupbox_panel_left_file_current  = QGroupBox()
-        self.groupbox_panel_right_file_current = QGroupBox()
+        self.frame_file_current = QGroupBox("Animation frame panels :")
+        # self.groupbox_panel_left_file_current  = QGroupBox()
+        #   self.groupbox_panel_right_file_current = QGroupBox()
         self.layout_file_current = QHBoxLayout()
         self.frame_file_current.setLayout(self.layout_file_current)
-        self.panel_left_label_file_current  = QLabel("Left panel - Current frame file intended :")
-        self.panel_right_label_file_current = QLabel("Right panel - Current frame file intended :")
+        self.panel_left_label_file_current  = QLabel("Left panel filename :")
+        self.panel_right_label_file_current = QLabel("Right panel filename :")
         self.panel_left_file_current        = QLineEdit()
         self.panel_right_file_current       = QLineEdit()
         self.panel_left_file_current.setReadOnly(True)
@@ -109,11 +104,14 @@ class PanelFrameTerminal(QFrame):
         self.layout_panel_left_file_details  = QVBoxLayout()
         self.layout_panel_right_file_details = QVBoxLayout()
 
-        self.groupbox_panel_left_file_current.setLayout(self.layout_panel_left_file_details)
-        self.groupbox_panel_right_file_current.setLayout(self.layout_panel_right_file_details)
+        # self.groupbox_panel_left_file_current.setLayout(self.layout_panel_left_file_details)
+        # self.groupbox_panel_right_file_current.setLayout(self.layout_panel_right_file_details)
 
-        self.layout_file_current.addWidget(self.groupbox_panel_left_file_current)
-        self.layout_file_current.addWidget(self.groupbox_panel_right_file_current)
+        # self.layout_file_current.addWidget(self.groupbox_panel_left_file_current)
+        # self.layout_file_current.addWidget(self.groupbox_panel_right_file_current)
+
+        self.layout_file_current.addLayout(self.layout_panel_left_file_details)
+        self.layout_file_current.addLayout(self.layout_panel_right_file_details)
 
         # self.layout_file_current.addLayout(self.layout_panel_left_file_details)
         # self.layout_file_current.addLayout(self.layout_panel_right_file_details)
@@ -123,4 +121,10 @@ class PanelFrameTerminal(QFrame):
         self.layout_panel_right_file_details.addWidget(self.panel_right_label_file_current)
         self.layout_panel_right_file_details.addWidget(self.panel_right_file_current)
 
+        # self.layout_top.addWidget(QLabel("Animation frame panels :"))
+
+        self.layout_frames.addWidget(self.panel_frame_a, stretch=1)
+        self.layout_frames.addWidget(self.panel_frame_b, stretch=1)
+        self.layout_top.addLayout(self.layout_frames,    stretch=1)
         self.layout_top.addWidget(self.frame_file_current)
+        self.layout_top.addWidget(self.panel_terminal,   stretch=1)
