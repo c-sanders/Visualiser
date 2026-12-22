@@ -56,28 +56,28 @@ class LabelAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger.debug(nameMethod + " : Enter")
+        print(nameMethod + " : Enter")
 
         label_quaternion_axis_rotation = Utils.generate_string(self.plotting_agent.quaternion_data.quaternion_axis_rotation.w,
                                                                self.plotting_agent.quaternion_data.quaternion_axis_rotation.x,
                                                                self.plotting_agent.quaternion_data.quaternion_axis_rotation.y,
                                                                self.plotting_agent.quaternion_data.quaternion_axis_rotation.z)
 
-        logger.debug(nameMethod + " : MARKER 0")
+        print(nameMethod + " : MARKER 0")
 
         label_quaternion_to_rotate     = Utils.generate_string(self.plotting_agent.quaternion_data.quaternion_to_rotate.w,
                                                                self.plotting_agent.quaternion_data.quaternion_to_rotate.x,
                                                                self.plotting_agent.quaternion_data.quaternion_to_rotate.y,
                                                                self.plotting_agent.quaternion_data.quaternion_to_rotate.z)
 
-        logger.debug(nameMethod + " : MARKER 1")
+        print(nameMethod + " : MARKER 1")
 
         label_quaternion_pre_multiply  = Utils.generate_string(self.plotting_agent.quaternion_data.quaternion_pre_multiply.w,
                                                                self.plotting_agent.quaternion_data.quaternion_pre_multiply.x,
                                                                self.plotting_agent.quaternion_data.quaternion_pre_multiply.y,
                                                                self.plotting_agent.quaternion_data.quaternion_pre_multiply.z)
 
-        logger.debug(nameMethod + " : MARKER 2")
+        print(nameMethod + " : MARKER 2")
 
         label_quaternion_rotated       = Utils.generate_string(self.plotting_agent.quaternion_data.quaternion_rotated.w,
                                                                self.plotting_agent.quaternion_data.quaternion_rotated.x,
@@ -89,7 +89,7 @@ class LabelAgent :
         label_quaternion_pre_multiply_min = Utils.format_component("", False, self.plotting_agent.quaternion_data.quaternion_pre_multiply_min)
         label_quaternion_pre_multiply_max = Utils.format_component("", False, self.plotting_agent.quaternion_data.quaternion_pre_multiply_max)
 
-        logger.debug(nameMethod + " : MARKER 2")
+        print(nameMethod + " : MARKER 3")
 
         self._label_quaternion_axis_rotation        = f"Axis of rotation (q)      : " + label_quaternion_axis_rotation
         self._label_quaternion_to_rotate            = f"Quaternion to rotate (v)  : " + label_quaternion_to_rotate
@@ -99,15 +99,17 @@ class LabelAgent :
         self._label_quaternion_rotated              = f"Quaternion rotated (qvq$^{{*}}\,$) : " + label_quaternion_rotated
         self._label_angle_rotation                  = f"Angle of rotation         = {self.plotting_agent._angle_rotation:8.3f} degrees"
         self._label_spacer                          = ""
+        print(nameMethod + " : MARKER 4")
         self._label_heading                         = f"Viewing angle"
         self._label_viewing_angle_azimuth_initial   = f"  - Azimuth initial       =  {self.plotting_agent._azimuth_view_initial:4.1f} degrees"
         self._label_viewing_angle_azimuth           = f"  - Azimuth               =  {self.plotting_agent._azimuth_view:4.1f} degrees"
         self._label_viewing_angle_azimuth_delta     = f"  - Azimuth $\Delta\;\:$            =  {self.plotting_agent._azimuth_view_delta:4.1f} degrees"
+        print(nameMethod + " : MARKER 5")
         self._label_viewing_angle_elevation_initial = f"  - Elevation initial     =   {self.plotting_agent._elevation_view:4.1f} degrees"
         self._label_viewing_angle_elevation         = f"  - Elevation             =   {self.plotting_agent._elevation_view:4.1f} degrees"
         self._label_viewing_angle_elevation_delta   = f"  - Elevation $\Delta\;\:$          =   {self.plotting_agent._elevation_view_delta:4.1f} degrees"
 
-        logger.debug(nameMethod + " : Exit")
+        print(nameMethod + " : Exit")
 
 
     # Invoked by : generate_plot
@@ -120,23 +122,34 @@ class LabelAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger.debug(nameMethod + " : Enter")
+        print(nameMethod + " : Enter")
 
         # If exceptions are enabled for this method and the plot title is already set, then have this method raise an
         # exception.
+
+        print(nameMethod + " : raise_if_set = " + str(raise_if_set))
+        print(nameMethod + " : self._plot_handle_title = " + str(self._plot_handle_title))
 
         if (
             (raise_if_set) and
             (self._plot_handle_title is not None)
         ) :
 
+            print(nameMethod + " : About to raise an exception")
+
             raise Exception("Attribute _plot_handle_title : Trying to set this attribute whilst it is already set.")
 
+        print(nameMethod + " : About to invoke : self._generate_labels_legend()")
+
         self._generate_labels_legend()
+
+        print(nameMethod + " : Have invoked : self._generate_labels_legend()")
 
         if (GlobalSettings.display_legend_subplot_1) :
 
             # Configure the individual elements which will comprise the legend.
+
+            print(nameMethod + " : About to set : legend_elements")
 
             legend_elements = [
 
@@ -168,12 +181,19 @@ class LabelAgent :
                 Line2D([0], [0], linestyle='None', marker=None, label=self._label_viewing_angle_elevation_delta)
             ]
 
+            print(nameMethod + " : Have set : legend_elements")
+
             # ####################################
             # Work out where to put the following.
             # ####################################
 
-            self._legend1 = self.plotting_agent._fig.add_subplot(self.plotting_agent._gs[1, 0])
-            self._legend1.axis('off')
+            print(nameMethod + " : About to set : self._legend1")
+
+            # self._legend1 = self.plotting_agent._fig.add_subplot(self.plotting_agent._gs[1, 0])
+
+            print(nameMethod + " : Have set : self._legend1")
+
+            # self._legend1.axis('off')
 
             # handles1, labels1 = self._ax1.get_legend_handles_labels()
 
@@ -192,17 +212,19 @@ class LabelAgent :
 
             # self.plot_handle_legend = self.plotting_agent._ax1.legend(
 
-            self._plot_handle_legend = self._legend1.legend(
+            if False:
 
-                handles=legend_elements,
-                prop={
-                    "family": "Liberation Mono",
-                    "size": 14
-                },
-                loc='upper center',
-                bbox_to_anchor=(0.5, 1.0),
-                fontsize=10
-            )
+                self._plot_handle_legend = self._legend1.legend(
+
+                    handles=legend_elements,
+                    prop={
+                        "family": "Liberation Mono",
+                        "size": 14
+                    },
+                    loc='upper center',
+                    bbox_to_anchor=(0.5, 1.0),
+                    fontsize=10
+                )
 
             #####
 

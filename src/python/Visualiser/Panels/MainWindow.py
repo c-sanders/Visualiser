@@ -65,14 +65,14 @@ import Workers.Worker_Update_Panel_Right
 import Workers.Worker_PortListen
 import Workers.Worker_GenerateFrames_QuaternionRotation
 
-from   Panels.PanelData_Slide        import PanelData_Slide
-from   Panels.PanelData_Plot         import PanelData_Plot
-from   Panels.PanelFrameTerminal     import PanelFrameTerminal
-from   Panels.PanelFrame             import PanelFrame
-from   Panels.PanelSettings          import PanelSettings
-from   Panels.PanelRunScript         import PanelRunScript
-from   Panels.MenuBar_MainWindow     import MenuBar_MainWindow
-from   Panels.PanelTerminal          import PanelTerminal
+from   Panels.Side.PanelData_Slide             import PanelData_Slide
+from   Panels.Side.PanelData_Plot              import PanelData_Plot
+from   Panels.FrameTerminal.PanelFrameTerminal import PanelFrameTerminal
+from   Panels.FrameTerminal.PanelFrame         import PanelFrame
+from   Panels.PanelSettings                    import PanelSettings
+from   Panels.PanelRunScript                   import PanelRunScript
+from   Panels.MenuBar_MainWindow               import MenuBar_MainWindow
+from   Panels.FrameTerminal.PanelTerminal      import PanelTerminal
 
 import Diagnostics.Diagnostics
 

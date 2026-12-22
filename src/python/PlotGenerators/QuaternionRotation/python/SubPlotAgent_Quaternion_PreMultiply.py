@@ -235,6 +235,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
 
 
         logger.debug(nameMethod + " : Enter")
+        print(nameMethod + " : Enter")
 
         radius_sphere        = 1 - (self.plotting_agent.quaternion_data.quaternion_pre_multiply.w ** 2)
         color_sphere_surface = self.plotting_agent.color_agent.get_rgb_value_current()
@@ -242,12 +243,12 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
         # Set the title which is to be used for this sub-plot.
 
         self.label_agent._set_title()
-        logger.debug(nameMethod + " : MARKER 0")
+        print(nameMethod + " : MARKER 0")
 
         # Set the legend which is to be used for this sub-plot.
 
         self.label_agent._set_legend(True)
-        logger.debug(nameMethod + " : MARKER 1")
+        print(nameMethod + " : MARKER 1")
 
         # Update the arrows which are associated with the color bar.
 

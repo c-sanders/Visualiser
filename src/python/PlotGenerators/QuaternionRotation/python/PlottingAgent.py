@@ -253,7 +253,7 @@ class PlottingAgent :
 
         self._fig = plt.figure(figsize=(19.2, 10.8), dpi=100)
 
-        self._gs = self._fig.add_gridspec(2, 2)
+        self._gs = self._fig.add_gridspec(1, 2)
 
         self._ax1 = self._fig.add_subplot(self._gs[0, 0], projection='3d')
         self._ax2 = self._fig.add_subplot(self._gs[0, 1], projection='3d')
@@ -707,6 +707,8 @@ class PlottingAgent :
         # Plot handles may be created by the following methods.
 
         self._set_title_plot()
+
+        print(nameMethod + " : About to invoke : self._subPlot_1.generate_plot()")
 
         self._subPlot_1.generate_plot()
         self._subPlot_2.generate_plot()
