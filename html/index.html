@@ -237,5 +237,62 @@
         </code>
     </p>
 
+
+        <h1>Generating matplotlib slides</h1>
+
+    <p>
+        The code for these is located in the sub-directory;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">
+            src/python/PlotGenerators/QuaternionRotation/python/
+        </code>
+    </p>
+
+    <p>
+        When it is run from the command line, the entry point is the file;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">
+            quaternion_rotation_over_unit_sphere.py
+        </code>
+    </p>
+
+    <p>
+        which in turn makes use of the class <code class="py-class">QuaternionManipulator</code>, and which is itself
+        defined in the file;
+    </p>
+
+    <p style="margin-left: 4em;">
+        <code class="file">
+            QuaternionManipulator.py
+        </code>
+    </p>
+
+    <p>
+    The main entry point into this class is the method <code class="py-class">run</code>. Once it has set the necessary
+    values, this method then in turn invokes the private method <code class="py-class">_generate_plots</code>.
+    </p>
+
+
+    <h1>Method : QuaternionManipulator._generate_plots</h1>
+
+    <p>
+        This method runs a loop, which does the following;
+
+    <pre>
+    <code>
+    while self.azimuth_view <= 720:
+
+        self._perform_quaternion_operations()
+        self._update_plotting_agent()
+        self.plottingAgent.generate_plot(filename)
+        self._update_loop_parameters()
+    </code>
+    </pre>
+
+    </p>
 </body>
 </html>

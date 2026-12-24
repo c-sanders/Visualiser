@@ -50,6 +50,8 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
+        self._setup_logger()
+
         print(nameMethod + " : Enter")
 
         self._initialise_attributes(title_plot)
@@ -60,11 +62,38 @@ class PlottingAgent :
         self._create_subplots()
         self._initialise_subplots()
 
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : Exit")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+
+
+    def _setup_logger(self):
+
+        self.logger         = logging.getLogger("PlottingAgent")
+        # self.logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
+
+        self.logger.setLevel(logging.INFO)
+        # self.logger.setLevel(logging.INFO)
+
+        formatter_logger = logging.Formatter(
+            fmt="%(asctime)s - %(message)s",
+            datefmt="%d-%b-%Y %H:%M:%S"
+        )
+
+        handler_logger = logging.FileHandler("./logs/PlottingAgent.log")
+        handler_logger.setFormatter(formatter_logger)
+        handler_logger.setLevel(logging.INFO)
+
+        # handler_logger_entries = logging.FileHandler("./logs/Worker_UpdatePanels_entries.log")
+        # handler_logger_entries.setFormatter(formatter_logger)
+        # handler_logger_entries.setLevel(logging.INFO)
+
+        # Attach handlers to their respective loggers.
+
+        self.logger.addHandler(handler_logger)
+        # self.logger_entries.addHandler(handler_logger_entries)
 
 
     def _initialise_attributes(self,
@@ -75,7 +104,7 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         # Attributes which pertain to the layout of the plot.
 
@@ -113,7 +142,7 @@ class PlottingAgent :
         self._subPlot_1                   = None
         self._subPlot_2                   = None
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : __init__
@@ -123,11 +152,11 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._create_figure_and_axes()
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def _create_subplots(self) :
@@ -135,12 +164,12 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._subPlot_1 = SubPlotAgent_Quaternion_PreMultiply.SubPlotAgent_Quaternion_PreMultiply(self)
         self._subPlot_2 = PlotHandleAgent_SubPlot_2.PlotHandleAgent_SubPlot_2(self)
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def _initialise_subplots(self) :
@@ -148,12 +177,12 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._subPlot_1.setup_plot_basic()
         self._subPlot_2.setup_plot_basic()
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def set_radius_for_unit_sphere(self,
@@ -183,19 +212,19 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._angle_rotation = angle_rotation
 
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
 
-        print(nameMethod + " : self._angle_rotation = " + str(self._angle_rotation))
+        self.logger.info(nameMethod + " : self._angle_rotation = " + str(self._angle_rotation))
 
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
-        print(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
+        self.logger.info(nameMethod + " : %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : External clients
@@ -214,7 +243,7 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self.quaternion_data.set_quaternions_and_min_max_values(
 
@@ -226,7 +255,7 @@ class PlottingAgent :
 
         self.__update_rgb_values()
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : _initialise_plot
@@ -279,7 +308,7 @@ class PlottingAgent :
 
         self._subPlot_1.plot_unit_sphere(axis)
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : _generate_subplot_1
@@ -289,12 +318,12 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._subPlot_1.plot_quaternion_pre_multiply()
         self._subPlot_2.plot_quaternion_pre_multiply()
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : set_quaternions_and_min_max_values
@@ -304,7 +333,7 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self.color_agent.update_rgb_value_current(self.quaternion_data.quaternion_pre_multiply.w)
 
@@ -320,7 +349,7 @@ class PlottingAgent :
 
             self.color_agent.update_rgb_value_current(self.quaternion_data.quaternion_pre_multiply_max)
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def _encode_metadata(self) :
@@ -385,16 +414,16 @@ class PlottingAgent :
 
             quaternion_pre_multiply = np.quaternion(w,x,y,z)
 
-            print(f"quaternion_pre_multiply = <{quaternion_pre_multiply.w:.03f}, {quaternion_pre_multiply.x:.03f}, {quaternion_pre_multiply.y:.03f}, {quaternion_pre_multiply.z:.03f}>")
+            self.logger.info(f"quaternion_pre_multiply = <{quaternion_pre_multiply.w:.03f}, {quaternion_pre_multiply.x:.03f}, {quaternion_pre_multiply.y:.03f}, {quaternion_pre_multiply.z:.03f}>")
 
-            print("========================================")
-            print("JSON metadata from the file :")
-            print("-----------------------------")
-            print("View azimuth   = " + str(metadata["view"]["azimuth"]))
-            print("View elevation = " + str(metadata["view"]["elevation"]))
-            print("Rotation angle = " + str(metadata["rotation"]["angle"]))
-            print("Rotation axis  = " + str(metadata["rotation"]["axis"]["scalar"]))
-            print("========================================")
+            self.logger.info("========================================")
+            self.logger.info("JSON metadata from the file :")
+            self.logger.info("-----------------------------")
+            self.logger.info("View azimuth   = " + str(metadata["view"]["azimuth"]))
+            self.logger.info("View elevation = " + str(metadata["view"]["elevation"]))
+            self.logger.info("Rotation angle = " + str(metadata["rotation"]["angle"]))
+            self.logger.info("Rotation axis  = " + str(metadata["rotation"]["axis"]["scalar"]))
+            self.logger.info("========================================")
 
 
     # Invoked by : PlottingAgent::_generate_subplot_1
@@ -404,7 +433,7 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         # ----------------------------
         # Labels
@@ -421,11 +450,11 @@ class PlottingAgent :
 
         self._subPlot_1.set_legend()
 
-        print(nameMethod + " : MARKER A")
+        self.logger.info(nameMethod + " : MARKER A")
 
         # Set the legend for subplot 1.
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : _generate_subplot_2()
@@ -449,7 +478,7 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._ax2.set_title(GlobalSettings.title_sub_plot_2)
 
@@ -496,15 +525,15 @@ class PlottingAgent :
                 1.0  # value
             )
 
-            print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-            print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-            print(nameMethod + f" : About to set legend color to = <{hue_value:f}, 1.0, 1.0>")
-            print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-            print(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+            self.logger.info(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+            self.logger.info(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+            self.logger.info(nameMethod + f" : About to set legend color to = <{hue_value:f}, 1.0, 1.0>")
+            self.logger.info(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+            self.logger.info(nameMethod + " : @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
 
             legend.get_texts()[2].set_color(rgb_value_local)
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def _add_metadata_to_file(
@@ -560,9 +589,9 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
-        print("Saving the figure to file : " + str(filename) + "\n")
+        self.logger.info("Saving the figure to file : " + str(filename) + "\n")
 
         self._fig.savefig(
 
@@ -573,13 +602,13 @@ class PlottingAgent :
 
         with Image.open(filename) as image_handle :
 
-            print(nameMethod + " : ????????????????????????????????????????")
-            print(nameMethod + " : ????????????????????????????????????????")
-            print(nameMethod + " : Image dimensions = " + str(image_handle.size))
-            print(nameMethod + " : ????????????????????????????????????????")
-            print(nameMethod + " : ????????????????????????????????????????")
+            self.logger.info(nameMethod + " : ????????????????????????????????????????")
+            self.logger.info(nameMethod + " : ????????????????????????????????????????")
+            self.logger.info(nameMethod + " : Image dimensions = " + str(image_handle.size))
+            self.logger.info(nameMethod + " : ????????????????????????????????????????")
+            self.logger.info(nameMethod + " : ????????????????????????????????????????")
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def _encode_metadata_into_file(
@@ -591,13 +620,13 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._encode_metadata()
         self._add_metadata_to_file(filename)
         self._display_metadata(filename)
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def _delete_artifacts(self) :
@@ -605,19 +634,19 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + " : Enter")
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
 
         # Remove artifacts from the sub-plots.
 
         self._subPlot_2.delete_plot_artifacts()
-        print(nameMethod + " : Have deleted the plot artifacts from subPlot_2")
+        self.logger.info(nameMethod + " : Have deleted the plot artifacts from subPlot_2")
 
         self._subPlot_1.delete_plot_artifacts(nameMethod)
-        print(nameMethod + " : Have deleted the plot artifacts from subPlot_1")
+        self.logger.info(nameMethod + " : Have deleted the plot artifacts from subPlot_1")
 
         # Remove artifacts from the plot itself.
 
@@ -627,7 +656,7 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         # Set the title for the entire plot.
 
@@ -636,7 +665,7 @@ class PlottingAgent :
                                                      fontsize=20
                                                     )
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     def _show_plot_if_enabled(self) :
@@ -644,13 +673,13 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         if show_plots :
 
             plt.show()
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : generate_plot
@@ -660,15 +689,15 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._subPlot_1._set_rgb_value_for_sphere_surface()
 
-        print(nameMethod + " : MARKER 1")
+        self.logger.info(nameMethod + " : MARKER 1")
 
         self._subPlot_2._set_rgb_value_for_sphere_surface()
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : QuaternionManipulator::_generate_plots
@@ -696,19 +725,19 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + " : Enter")
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + " : self._angle_rotation = " + str(self._angle_rotation))
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self.logger.info(nameMethod + " : self._angle_rotation = " + str(self._angle_rotation))
+        self.logger.info(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
 
         # Plot handles may be created by the following methods.
 
         self._set_title_plot()
 
-        print(nameMethod + " : About to invoke : self._subPlot_1.generate_plot()")
+        self.logger.info(nameMethod + " : About to invoke : self._subPlot_1.generate_plot()")
 
         self._subPlot_1.generate_plot()
         self._subPlot_2.generate_plot()
@@ -723,11 +752,11 @@ class PlottingAgent :
 
         self._delete_artifacts()
 
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-        print(nameMethod + " : Exit")
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
-        print(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+        self.logger.info(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+        self.logger.info(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+        self.logger.info(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+        self.logger.info(nameMethod + " : <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
 
 
     def _destroy_plot(self) :
@@ -735,7 +764,7 @@ class PlottingAgent :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         # Close the figure so that we can free up the memory it is using.
 
@@ -744,4 +773,4 @@ class PlottingAgent :
         self._fig = None
         self.ax  = None
 
-        print(nameMethod + " : Exit")
+        self.logger.info(nameMethod + " : Exit")

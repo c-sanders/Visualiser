@@ -69,7 +69,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
         self.logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
 
         self.logger.setLevel(logging.INFO)
-        self.logger.setLevel(logging.INFO)
+        self.logger_entries.setLevel(logging.INFO)
 
         formatter_logger = logging.Formatter(
             fmt="%(asctime)s - %(message)s",
@@ -88,6 +88,7 @@ class Worker_UpdatePanels(QThread, metaclass=QABCMeta):
 
         self.logger.addHandler(handler_logger)
         self.logger_entries.addHandler(handler_logger_entries)
+
 
     def run(self):
 

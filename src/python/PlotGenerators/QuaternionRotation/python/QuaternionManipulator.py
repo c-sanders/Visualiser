@@ -46,9 +46,11 @@ class QuaternionManipulator :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        level_logging = logger.getEffectiveLevel()
+        # level_logging = logger.getEffectiveLevel()
 
-        print(nameMethod + " : Current logging level = " + str(level_logging))
+        self._setup_logger()
+
+        self.logger.info(nameMethod + " : Enter")
 
         self.title_plots  = "Rotating a vector (v) around a quaternion (q)."
 
@@ -87,6 +89,33 @@ class QuaternionManipulator :
         self.elevation_view           = self.elevation_view_start
 
         self.plottingAgent            = PlottingAgent(self.title_plots)
+
+
+    def _setup_logger(self):
+
+        self.logger         = logging.getLogger("Quaternion_Manipulator")
+        # self.logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
+
+        self.logger.setLevel(logging.INFO)
+        # self.logger.setLevel(logging.INFO)
+
+        formatter_logger = logging.Formatter(
+            fmt="%(asctime)s - %(message)s",
+            datefmt="%d-%b-%Y %H:%M:%S"
+        )
+
+        handler_logger = logging.FileHandler("./logs/Quaternion_Manipulator.log")
+        handler_logger.setFormatter(formatter_logger)
+        handler_logger.setLevel(logging.INFO)
+
+        # handler_logger_entries = logging.FileHandler("./logs/Worker_UpdatePanels_entries.log")
+        # handler_logger_entries.setFormatter(formatter_logger)
+        # handler_logger_entries.setLevel(logging.INFO)
+
+        # Attach handlers to their respective loggers.
+
+        self.logger.addHandler(handler_logger)
+        # self.logger_entries.addHandler(handler_logger_entries)
 
 
     def set_terminal(self, terminal=None):
@@ -387,7 +416,7 @@ class QuaternionManipulator :
 
             # s.connect(("127.0.0.1", 5000))
 
-            while self.azimuth_view <= 720 :
+            while self.azimuth_view <= 720:
             # while self.azimuth_view <= (self.azimuth_view_start + 25):
 
                 self._generate_plots_display_diagnostics()
@@ -405,13 +434,19 @@ class QuaternionManipulator :
 
                 # Perform the next batch of quaternion operations.
 
+                # self.logger.info(nameMethod + " : About to perform the quaternion operations")
+
                 self._perform_quaternion_operations()
 
                 # Update the Plotting agent with the results of this quaternion rotation.
 
+                # self.logger.info(nameMethod + " : About to update the plotting agent")
+
                 self._update_plotting_agent()
 
                 # Instruct the Plotting agent to generate the new plot.
+
+                self.logger.info(nameMethod + " : About to generate the frame file : " + filename)
 
                 self.plottingAgent.generate_plot(filename)
 
