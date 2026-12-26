@@ -11,12 +11,17 @@ import logging
 import numpy as np
 import quaternion
 
+from   PySide6.QtCore \
+import (
+        QSemaphore
+       )
+
 import GlobalSettings
 from   PlottingAgent import PlottingAgent
 
 
 # logging.basicConfig(level=logging.CRITICAL)
-logger = logging.getLogger(__name__)
+# logger = logging.getLogger(__name__)
 
 
 # This class does not actually do much by way of real work. Instead, it is responsible for managing the following two
@@ -50,7 +55,9 @@ class QuaternionManipulator :
 
         self._setup_logger()
 
-        self.logger.info(nameMethod + " : Enter")
+        self._semaphore = QSemaphore(0)
+
+        self._logger.info(nameMethod + " : Enter")
 
         self.title_plots  = "Rotating a vector (v) around a quaternion (q)."
 
@@ -93,11 +100,11 @@ class QuaternionManipulator :
 
     def _setup_logger(self):
 
-        self.logger         = logging.getLogger("Quaternion_Manipulator")
-        # self.logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
+        self._logger         = logging.getLogger("Quaternion_Manipulator")
+        # self._logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
 
-        self.logger.setLevel(logging.INFO)
-        # self.logger.setLevel(logging.INFO)
+        self._logger.setLevel(logging.INFO)
+        # self._logger.setLevel(logging.INFO)
 
         formatter_logger = logging.Formatter(
             fmt="%(asctime)s - %(message)s",
@@ -114,8 +121,8 @@ class QuaternionManipulator :
 
         # Attach handlers to their respective loggers.
 
-        self.logger.addHandler(handler_logger)
-        # self.logger_entries.addHandler(handler_logger_entries)
+        self._logger.addHandler(handler_logger)
+        # self._logger_entries.addHandler(handler_logger_entries)
 
 
     def set_terminal(self, terminal=None):
@@ -124,6 +131,7 @@ class QuaternionManipulator :
 
 
     def run(self, \
+            standalone_operation,
             verbose_operation, \
             operation_type, \
             vector_x, \
@@ -137,10 +145,15 @@ class QuaternionManipulator :
         nameMethod  = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Current logging level = " + str(logger.getEffectiveLevel()))
-        print(nameMethod + " : @-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-")
+        self._logger.info(nameMethod + " : Standalone operation  = " + str(standalone_operation))
+        # self._logger.info(nameMethod + " : Current logging level = " + str(logger.getEffectiveLevel()))
+        self._logger.info(nameMethod + " : @-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-@-")
 
-        print(nameMethod + " : Enter")
+        time.sleep(5)
+
+        self._logger.info(nameMethod + " : Enter")
+
+        self._standalone_operation = standalone_operation
 
         run_from_command_line = False
 
@@ -164,7 +177,7 @@ class QuaternionManipulator :
 
         self._generate_plots()
 
-        print(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     def set_logging_level(self, level):
@@ -172,13 +185,13 @@ class QuaternionManipulator :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
-        logger.setLevel(level)
+        self._logger.setLevel(level)
 
-        print(nameMethod + " : Logging level = " + str(logger.getEffectiveLevel()))
+        self._logger.info(nameMethod + " : Logging level = " + str(self._logger.getEffectiveLevel()))
 
-        print(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     def _set_values_from_command_line_args(self) :
@@ -266,9 +279,9 @@ class QuaternionManipulator :
         self.quaternion_pre_multiply.y = float(string_quaternion[2])
         self.quaternion_pre_multiply.z = float(string_quaternion[3])
 
-        # print(result.stdout)
-        # print(result.stderr)
-        # print(result.returncode)
+        # self._logger.info(result.stdout)
+        # self._logger.info(result.stderr)
+        # self._logger.info(result.returncode)
 
         return self.quaternion_pre_multiply
 
@@ -280,15 +293,15 @@ class QuaternionManipulator :
         operation_type = "rotation"
 
 
-        print(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : About to run the Haskell code.")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : About to run the Haskell code.")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
 
         result = subprocess.run(
             [
@@ -307,13 +320,13 @@ class QuaternionManipulator :
             text=True
         )
 
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : Have run the Haskell code.")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
-        print(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : Have run the Haskell code.")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
+        self._logger.info(nameMethod + " : ========================================")
 
         # Convert the string into a list of strings, breaking the original string at "," symbols.
 
@@ -324,11 +337,11 @@ class QuaternionManipulator :
         self.quaternion_rotated.y = float(string_quaternion[2])
         self.quaternion_rotated.z = float(string_quaternion[3])
 
-        # print(result.stdout)
-        # print(result.stderr)
-        # print(result.returncode)
+        # self._logger.info(result.stdout)
+        # self._logger.info(result.stderr)
+        # self._logger.info(result.returncode)
 
-        print(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
         return self.quaternion_rotated
@@ -349,8 +362,8 @@ class QuaternionManipulator :
 
         # Pass the necessary data to the plotting agent.
 
-        print(nameMethod + " : self.angle_rotation = " + str(self.angle_rotation))
-        print(nameMethod + " : About to invoke : plottigAgent.set_angle_rotation")
+        self._logger.info(nameMethod + " : self.angle_rotation = " + str(self.angle_rotation))
+        self._logger.info(nameMethod + " : About to invoke : plottigAgent.set_angle_rotation")
 
         self.plottingAgent.set_angle_rotation(self.angle_rotation)
 
@@ -392,10 +405,10 @@ class QuaternionManipulator :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(nameMethod + f" : self.counter_loop = {self.counter_loop:d}")
-        print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        print(f"Azimuth view = {self.azimuth_view:f}")
+        self._logger.info(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self._logger.info(nameMethod + f" : self.counter_loop = {self.counter_loop:d}")
+        self._logger.info(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        self._logger.info(f"Azimuth view = {self.azimuth_view:f}")
 
 
     # Invoked by : run
@@ -405,11 +418,13 @@ class QuaternionManipulator :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
         self.plottingAgent.set_view_initial(self.azimuth_view, self.elevation_view)
 
-        print()
+        self._logger.info(nameMethod + " : self._standalone_operation = " + str(self._standalone_operation))
+
+        time.sleep(5)
 
         #with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         if True:
@@ -418,6 +433,16 @@ class QuaternionManipulator :
 
             while self.azimuth_view <= 720:
             # while self.azimuth_view <= (self.azimuth_view_start + 25):
+
+                if not self._standalone_operation:
+
+                    # Check if we can get permission to proceed.
+
+                    self._semaphore.acquire()
+
+                    # We have acquired the semaphore.
+                    #
+                    # Now relinquish it, and instruct the other thread to acquire it.
 
                 self._generate_plots_display_diagnostics()
 
@@ -434,19 +459,19 @@ class QuaternionManipulator :
 
                 # Perform the next batch of quaternion operations.
 
-                # self.logger.info(nameMethod + " : About to perform the quaternion operations")
+                # self._logger.info(nameMethod + " : About to perform the quaternion operations")
 
                 self._perform_quaternion_operations()
 
                 # Update the Plotting agent with the results of this quaternion rotation.
 
-                # self.logger.info(nameMethod + " : About to update the plotting agent")
+                # self._logger.info(nameMethod + " : About to update the plotting agent")
 
                 self._update_plotting_agent()
 
                 # Instruct the Plotting agent to generate the new plot.
 
-                self.logger.info(nameMethod + " : About to generate the frame file : " + filename)
+                self._logger.info(nameMethod + " : About to generate the frame file : " + filename)
 
                 self.plottingAgent.generate_plot(filename)
 
@@ -464,4 +489,4 @@ class QuaternionManipulator :
 
             # s.sendall(b"complete")
 
-        print(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")

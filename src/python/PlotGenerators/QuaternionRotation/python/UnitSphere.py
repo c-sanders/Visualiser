@@ -26,6 +26,8 @@ class UnitSphere :
         axis_plot
     ) :
 
+        self._setup_logger()
+
         self.file_log                 = open("logs/UnitSphere.log", "w", buffering=1)
         self.file_log_radius          = open("logs/UnitSphere_radius.log", "w", buffering=1)
 
@@ -61,6 +63,33 @@ class UnitSphere :
         self._filename                = None
 
 
+    def _setup_logger(self):
+
+        self._logger         = logging.getLogger("UnitSphere")
+        # self._logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
+
+        self._logger.setLevel(logging.INFO)
+        # self._logger.setLevel(logging.INFO)
+
+        formatter_logger = logging.Formatter(
+            fmt="%(asctime)s - %(message)s",
+            datefmt="%d-%b-%Y %H:%M:%S"
+        )
+
+        handler_logger = logging.FileHandler("./logs/UnitSphere.log")
+        handler_logger.setFormatter(formatter_logger)
+        handler_logger.setLevel(logging.INFO)
+
+        # handler_logger_entries = logging.FileHandler("./logs/Worker_UpdatePanels_entries.log")
+        # handler_logger_entries.setFormatter(formatter_logger)
+        # handler_logger_entries.setLevel(logging.INFO)
+
+        # Attach handlers to their respective loggers.
+
+        self._logger.addHandler(handler_logger)
+        # self._logger_entries.addHandler(handler_logger_entries)
+
+
     def configure(self,
 
         display_plot_lines_sphere_surface = True,
@@ -83,13 +112,13 @@ class UnitSphere :
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        print(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
-        print(nameMethod + " : ////////////////////////////////////////")
-        print(nameMethod + " : ////////////////////////////////////////")
-        print(nameMethod + " : self._radius = " + str(self._radius))
-        print(nameMethod + " : ////////////////////////////////////////")
-        print(nameMethod + " : ////////////////////////////////////////")
+        self._logger.info(nameMethod + " : ////////////////////////////////////////")
+        self._logger.info(nameMethod + " : ////////////////////////////////////////")
+        self._logger.info(nameMethod + " : self._radius = " + str(self._radius))
+        self._logger.info(nameMethod + " : ////////////////////////////////////////")
+        self._logger.info(nameMethod + " : ////////////////////////////////////////")
 
         self.file_log_radius.write(nameMethod + " : radius = " + str(self._radius * 0.5) + "\n")
 
@@ -102,7 +131,7 @@ class UnitSphere :
         self._y = self._radius * np.sin(v) * np.sin(u)
         self._z = self._radius * np.cos(v)
 
-        print(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     def _plot_sphere_surface(self):
@@ -413,11 +442,11 @@ class UnitSphere :
         self._radius               = radius
         self._color_sphere_surface = color_sphere_surface
 
-        print(nameMethod + "////////////////////////////////////////")
-        print(nameMethod + "////////////////////////////////////////")
-        print(nameMethod + " : radius = " + str(radius))
-        print(nameMethod + "////////////////////////////////////////")
-        print(nameMethod + "////////////////////////////////////////")
+        self._logger.info(nameMethod + "////////////////////////////////////////")
+        self._logger.info(nameMethod + "////////////////////////////////////////")
+        self._logger.info(nameMethod + " : radius = " + str(radius))
+        self._logger.info(nameMethod + "////////////////////////////////////////")
+        self._logger.info(nameMethod + "////////////////////////////////////////")
 
         # Only proceed if all the necessary attributes are set.
 

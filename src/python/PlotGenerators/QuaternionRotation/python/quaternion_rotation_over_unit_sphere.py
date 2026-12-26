@@ -49,11 +49,11 @@ def main() :
         print(nameMethod + " : Number of arguments: " + str(len(sys.argv)))
         print(nameMethod + " : Arguments = " + str(sys.argv))
 
-        if len(sys.argv) != 11 :
+        if len(sys.argv) != 12 :
 
             DisplayUsage.display_usage()
 
-            raise ValueError("Exactly 11 arguments were not passed to this program from the command line.")
+            raise ValueError("Exactly 12 arguments were not passed to this program from the command line.")
 
         # Configure the root logger.
 
@@ -68,7 +68,20 @@ def main() :
 
         print(nameMethod + " : About to invoke : quaternion_manipulator.run")
 
+        # def run(self, \
+        #         standalone_operation,   1
+        #         verbose_operation, \    2
+        #         operation_type, \       3
+        #         vector_x, \             4
+        #         vector_y, \             5
+        #         vector_z, \             6
+        #         angle_rotation, \       7
+        #         axis_x, \               8
+        #         axis_y, \               9
+        #         axis_z):               10
+
         quaternion_manipulator.run(
+
             sys.argv[2],
             sys.argv[3],
             sys.argv[4],
@@ -78,6 +91,7 @@ def main() :
             sys.argv[8],
             sys.argv[9],
             sys.argv[10],
+            sys.argv[11]
         )
 
     except Exception as e :

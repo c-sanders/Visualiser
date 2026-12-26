@@ -52,7 +52,7 @@ class PlottingAgent :
 
         self._setup_logger()
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._initialise_attributes(title_plot)
         self._initialise_plot()
@@ -304,7 +304,7 @@ class PlottingAgent :
         axis = self._ax1
 
 
-        print(nameMethod + " : Enter")
+        self.logger.info(nameMethod + " : Enter")
 
         self._subPlot_1.plot_unit_sphere(axis)
 

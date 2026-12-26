@@ -12,7 +12,7 @@ import ColorMapAgent
 import LabelAgent
 
 
-logger = logging.getLogger(__name__)
+# logger = logging.getLogger(__name__)
 
 
 # A UML class diagram can be generated for the class which is defined in this file, by using the following commands;
@@ -49,6 +49,8 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
             plotting_agent._ax1
         )
 
+        self._setup_logger()
+
         self.file_log = open("logs/SubPlotAgent_Quaterion_PreMultiply.log", "w", buffering=1)
 
         super().clear_plot_lines_sphere_surface()
@@ -64,14 +66,41 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
         self._initialise_plot()
 
 
+    def _setup_logger(self):
+
+        self._logger         = logging.getLogger("SubPlotAgent_Quaternion_PreMultiply")
+        # self._logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
+
+        self._logger.setLevel(logging.INFO)
+        # self._logger.setLevel(logging.INFO)
+
+        formatter_logger = logging.Formatter(
+            fmt="%(asctime)s - %(message)s",
+            datefmt="%d-%b-%Y %H:%M:%S"
+        )
+
+        handler_logger = logging.FileHandler("./logs/SubPlotAgent_Quaternion_PreMultiply.log")
+        handler_logger.setFormatter(formatter_logger)
+        handler_logger.setLevel(logging.INFO)
+
+        # handler_logger_entries = logging.FileHandler("./logs/Worker_UpdatePanels_entries.log")
+        # handler_logger_entries.setFormatter(formatter_logger)
+        # handler_logger_entries.setLevel(logging.INFO)
+
+        # Attach handlers to their respective loggers.
+
+        self._logger.addHandler(handler_logger)
+        # self._logger_entries.addHandler(handler_logger_entries)
+
+
     def _initialise_plot(self) :
 
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger.debug(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
-        logger.debug(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : External clients
@@ -87,7 +116,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger.debug(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
         self._axis_plot = self.plotting_agent._ax1
 
@@ -97,7 +126,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
 
         # raise Exception("CODE ANALYSIS EXCEPTION!!!")
 
-        logger.debug(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : configure
@@ -107,7 +136,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger.debug(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
         # ----------------------------
         # Set equal aspect ratio
@@ -124,7 +153,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
 
         self._axis_plot.set_box_aspect([1, 1, 1])
 
-        logger.debug(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     def _clear_plot_handle_quaternion_pre_multiply(self) :
@@ -148,7 +177,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
         nameMethod = f"{type(self).__name__}.{sys._getframe().f_code.co_name}"
 
 
-        logger.debug(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
         # Delete artifacts which have been created by this class.
 
@@ -158,7 +187,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
 
         super().delete_artifacts()
 
-        logger.debug(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : _generate_subplot_1
@@ -170,7 +199,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
         sub_plot = self.plotting_agent._ax1
 
 
-        logger.debug(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
 
         if self._plot_handle_quaternion_pre_multiply is not None :
 
@@ -222,7 +251,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
                 color=self.plotting_agent.color_agent.get_rgb_value_current()
             )
 
-        logger.debug(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")
 
 
     # Invoked by : External clients
@@ -234,21 +263,24 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
         nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
 
 
-        logger.debug(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
         print(nameMethod + " : Enter")
 
         radius_sphere        = 1 - (self.plotting_agent.quaternion_data.quaternion_pre_multiply.w ** 2)
         color_sphere_surface = self.plotting_agent.color_agent.get_rgb_value_current()
 
+        self._logger.info(nameMethod + " : MARKER 0A")
+
         # Set the title which is to be used for this sub-plot.
 
         self.label_agent._set_title()
-        print(nameMethod + " : MARKER 0")
+
+        self._logger.info(nameMethod + " : MARKER 0B")
 
         # Set the legend which is to be used for this sub-plot.
 
         self.label_agent._set_legend(True)
-        print(nameMethod + " : MARKER 1")
+        self._logger.info(nameMethod + " : MARKER 1")
 
         # Update the arrows which are associated with the color bar.
 
@@ -256,7 +288,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
 
         # Plot the sphere onto the plot.
 
-        logger.debug(nameMethod + " : About to invoke method : self._unit_sphere.plot")
+        self._logger.info(nameMethod + " : About to invoke method : self._unit_sphere.plot")
 
         self._unit_sphere.plot(
 
@@ -275,12 +307,12 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
 
         # self._plot_quaternions()
 
-        self.file_log.write(nameMethod + " : About to invoke method : _plot_quaternion_pre_multiply\n")
+        self._logger.info(nameMethod + " : About to invoke method : _plot_quaternion_pre_multiply\n")
 
         self._plot_quaternion_pre_multiply()
         # self.add_labels_to_plot(axis)
 
-        logger.debug(nameMethod + " : Elevation = " + str(self.plotting_agent._elevation_view))
+        self._logger.info(nameMethod + " : Elevation = " + str(self.plotting_agent._elevation_view))
 
         # Set the view parameters of the plot.
 
@@ -290,4 +322,4 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
             azim=self.plotting_agent._azimuth_view
         )
 
-        logger.debug(nameMethod + " : Exit")
+        self._logger.info(nameMethod + " : Exit")

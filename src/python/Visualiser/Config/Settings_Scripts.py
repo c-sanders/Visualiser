@@ -12,7 +12,7 @@ class Settings_Scripts:
                                             "python3 " + \
                                             self.file_generate_plot_frames + " "
 
-        self.arguments_generate_plot_frames = "False rotation 0.577350 0.577350 0.577350 720 1 0 0"
+        self.arguments_generate_plot_frames = "False False rotation 0.577350 0.577350 0.577350 720 1 0 0"
 
 
 settings_scripts = Settings_Scripts()
