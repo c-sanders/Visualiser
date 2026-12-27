@@ -100,11 +100,11 @@ class QuaternionManipulator :
 
     def _setup_logger(self):
 
-        self._logger         = logging.getLogger("Quaternion_Manipulator")
-        # self._logger_entries = logging.getLogger("Worker_UpdatePanels_entries")
+        self._logger                      = logging.getLogger("Quaternion_Manipulator")
+        self._logger_list_generated_files = logging.getLogger("Quaternion_Manipulator_List_Generated_Files")
 
         self._logger.setLevel(logging.INFO)
-        # self._logger.setLevel(logging.INFO)
+        self._logger_list_generated_files.setLevel(logging.INFO)
 
         formatter_logger = logging.Formatter(
             fmt="%(asctime)s - %(message)s",
@@ -115,14 +115,14 @@ class QuaternionManipulator :
         handler_logger.setFormatter(formatter_logger)
         handler_logger.setLevel(logging.INFO)
 
-        # handler_logger_entries = logging.FileHandler("./logs/Worker_UpdatePanels_entries.log")
-        # handler_logger_entries.setFormatter(formatter_logger)
-        # handler_logger_entries.setLevel(logging.INFO)
+        handler_logger_list_generated_files = logging.FileHandler("./logs/Quaternion_Manipulator_List_Generated_Files.log")
+        handler_logger_list_generated_files.setFormatter(formatter_logger)
+        handler_logger_list_generated_files.setLevel(logging.INFO)
 
         # Attach handlers to their respective loggers.
 
         self._logger.addHandler(handler_logger)
-        # self._logger_entries.addHandler(handler_logger_entries)
+        self._logger_list_generated_files.addHandler(handler_logger_list_generated_files)
 
 
     def set_terminal(self, terminal=None):
@@ -349,9 +349,14 @@ class QuaternionManipulator :
 
     def _perform_quaternion_operations(self) :
 
-        self._preMultiplyVectorUsingQuaternion()
-        self._rotateVectorUsingQuaternion()
+        pq  = self._preMultiplyVectorUsingQuaternion()
+        pqp = self._rotateVectorUsingQuaternion()
 
+        print(f"Angle = {(self.angle_rotation):.3f} degrees")
+        print("========================================")
+        print("pq    = " + str(pq.w)  + " + " + str(pq.x)  + " + " + str(pq.y)  + " + " + str(pq.z))
+        print("pqp*  = " + str(pqp.w) + " + " + str(pqp.x) + " + " + str(pqp.y) + " + " + str(pqp.z))
+        print("----------------------------------------")
 
     # Invoked by : _generate_plots
 
@@ -448,14 +453,16 @@ class QuaternionManipulator :
 
                 # - Generate the fully qualified name of the file that the plot will be saved into.
 
-                # filename = f"{os.getcwd()}{GlobalSettings.sub_dir_slides_png:s}/rotation-{self.counter_loop:04d}.png"
-                filename = os.path.join(
-                                        os.getcwd(),
-                                        GlobalSettings.sub_dir_slides_png,
-                                        f"rotation-{self.counter_loop:04d}.png"
-                                       )
+                filename = f"rotation-{self.counter_loop:04d}.png"
 
-                print("\r\033[K... Generating frame file : " + filename + " ", end="", flush=True)
+                # filename = f"{os.getcwd()}{GlobalSettings.sub_dir_slides_png:s}/rotation-{self.counter_loop:04d}.png"
+                filename_fq = os.path.join(
+                                           os.getcwd(),
+                                           GlobalSettings.sub_dir_slides_png,
+                                           filename
+                                          )
+
+                # print("\r\033[K... Generating frame file : " + filename + " ", end="", flush=True)
 
                 # Perform the next batch of quaternion operations.
 
@@ -471,17 +478,22 @@ class QuaternionManipulator :
 
                 # Instruct the Plotting agent to generate the new plot.
 
-                self._logger.info(nameMethod + " : About to generate the frame file : " + filename)
+                self._logger.info(nameMethod + " : About to generate the frame file : " + filename_fq)
 
-                self.plottingAgent.generate_plot(filename)
+                self.plottingAgent.generate_plot(filename_fq)
 
-                print("\r\033[K... Generating frame file : " + filename + " ... Done ", end="", flush=True)
+                self._logger.info(nameMethod + " : Have generated the frame file : " + filename_fq)
+
+                # print("\r\033[K... Generating frame file : " + filename + " ... Done ", end="", flush=True)
+                # print("")
+
+                self._logger_list_generated_files.info(nameMethod + " : " + filename)
 
                 # Send a message to the GUI, informing it that the file has been generated.
 
                 # s.sendall(filename.encode("utf-8"))
 
-                time.sleep(2)
+                # time.sleep(2)
 
                 self._update_loop_parameters()
 

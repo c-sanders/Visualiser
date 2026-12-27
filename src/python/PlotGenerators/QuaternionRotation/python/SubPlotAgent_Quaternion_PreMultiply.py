@@ -264,7 +264,7 @@ class SubPlotAgent_Quaternion_PreMultiply(SubPlotAgent_UnitSphere.SubPlotAgent_U
 
 
         self._logger.info(nameMethod + " : Enter")
-        print(nameMethod + " : Enter")
+        # print(nameMethod + " : Enter")
 
         radius_sphere        = 1 - (self.plotting_agent.quaternion_data.quaternion_pre_multiply.w ** 2)
         color_sphere_surface = self.plotting_agent.color_agent.get_rgb_value_current()
