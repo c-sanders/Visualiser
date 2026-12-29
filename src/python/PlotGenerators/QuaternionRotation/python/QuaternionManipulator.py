@@ -4,6 +4,7 @@ import time
 import socket
 import math
 import subprocess
+import shutil
 import logging
 
 # Import the Numerical Python package, aka numpy, along with its definition of quaternion.
@@ -153,7 +154,17 @@ class QuaternionManipulator :
 
         self._logger.info(nameMethod + " : Enter")
 
-        self._standalone_operation = standalone_operation
+        if standalone_operation.lower() == "true":
+
+            self._standalone_operation = True
+
+        elif standalone_operation.lower() == "false":
+
+            self._standalone_operation = False
+
+        else:
+
+            raise Exception("Invalid value for method argument : standalone_operation")
 
         run_from_command_line = False
 
@@ -349,14 +360,15 @@ class QuaternionManipulator :
 
     def _perform_quaternion_operations(self) :
 
-        pq  = self._preMultiplyVectorUsingQuaternion()
-        pqp = self._rotateVectorUsingQuaternion()
+        qv  = self._preMultiplyVectorUsingQuaternion()
+        qvq = self._rotateVectorUsingQuaternion()
 
         print(f"Angle = {(self.angle_rotation):.3f} degrees")
         print("========================================")
-        print("pq    = " + str(pq.w)  + " + " + str(pq.x)  + " + " + str(pq.y)  + " + " + str(pq.z))
-        print("pqp*  = " + str(pqp.w) + " + " + str(pqp.x) + " + " + str(pqp.y) + " + " + str(pqp.z))
+        print("qv    = " + str(qv.w)  + " + " + str(qv.x)  + " + " + str(qv.y)  + " + " + str(qv.z))
+        print("qvq*  = " + str(qvq.w) + " + " + str(qvq.x) + " + " + str(qvq.y) + " + " + str(qvq.z))
         print("----------------------------------------")
+        print()
 
     # Invoked by : _generate_plots
 
@@ -439,11 +451,11 @@ class QuaternionManipulator :
             while self.azimuth_view <= 720:
             # while self.azimuth_view <= (self.azimuth_view_start + 25):
 
-                if not self._standalone_operation:
+                # if not self._standalone_operation:
 
                     # Check if we can get permission to proceed.
 
-                    self._semaphore.acquire()
+                    # self._semaphore.acquire()
 
                     # We have acquired the semaphore.
                     #
@@ -453,7 +465,8 @@ class QuaternionManipulator :
 
                 # - Generate the fully qualified name of the file that the plot will be saved into.
 
-                filename = f"rotation-{self.counter_loop:04d}.png"
+                filename             = f"rotation-{self.counter_loop:04d}.png"
+                filename_synchronise = "synchronisation_file.png"
 
                 # filename = f"{os.getcwd()}{GlobalSettings.sub_dir_slides_png:s}/rotation-{self.counter_loop:04d}.png"
                 filename_fq = os.path.join(
@@ -461,6 +474,12 @@ class QuaternionManipulator :
                                            GlobalSettings.sub_dir_slides_png,
                                            filename
                                           )
+
+                filename_synchronise_fq = os.path.join(
+                                                       os.getcwd(),
+                                                       GlobalSettings.sub_dir_slides_png,
+                                                       filename_synchronise
+                                                      )
 
                 # print("\r\033[K... Generating frame file : " + filename + " ", end="", flush=True)
 
@@ -482,6 +501,7 @@ class QuaternionManipulator :
 
                 self.plottingAgent.generate_plot(filename_fq)
 
+                print("Have generated the frame file : " + filename_fq)
                 self._logger.info(nameMethod + " : Have generated the frame file : " + filename_fq)
 
                 # print("\r\033[K... Generating frame file : " + filename + " ... Done ", end="", flush=True)
@@ -489,7 +509,13 @@ class QuaternionManipulator :
 
                 self._logger_list_generated_files.info(nameMethod + " : " + filename)
 
-                # Send a message to the GUI, informing it that the file has been generated.
+                print(f"Value: {self._standalone_operation}")
+                print(f"Type:  {type(self._standalone_operation)}")
+                print("self._standalone_operation = " + str(self._standalone_operation))
+
+                if not self._standalone_operation:
+
+                    self._wait_on_synchronisation_file(filename_synchronise)
 
                 # s.sendall(filename.encode("utf-8"))
 
@@ -500,5 +526,44 @@ class QuaternionManipulator :
             # Send a message to the GUI, informing it that this method has finished generating the plots.
 
             # s.sendall(b"complete")
+
+        self._logger.info(nameMethod + " : Exit")
+
+
+    def _wait_on_synchronisation_file(self, filename_synchronise_fq ):
+
+        nameMethod = str(self.__class__.__name__) + "::" + str(sys._getframe().f_code.co_name)
+
+
+        print(nameMethod + " : Enter")
+        self._logger.info(nameMethod + " : Enter")
+
+        time.sleep(5)
+
+        # How can we inform the GUI that the new plot file has been generated?
+        #
+        #   - Should we send a message to the GUI, informing it that the new plot file has been generated? If
+        #     so, how would we know when the GUI has finished processing the new plot file, so that we can
+        #     proceed on and generate the next plot file?
+
+        if os.path.exists(filename_synchronise_fq):
+
+            os.remove(filename_synchronise_fq)
+
+            print("Have deleted the currently existing synchronisation file")
+
+        # Copy the new plot file so that it becomes the synchronisation file
+
+        shutil.copy(filename_fq, filename_synchronise_fq)
+
+        print("Have created the synchronisation file")
+
+        # Wait for the GUI to delete the synchronisation file before we proceed.
+
+        print("Waiting for the synchronisation file to be deleted.")
+
+        while os.path.exists(filename_synchronise_fq):
+
+            time.sleep(0.5)
 
         self._logger.info(nameMethod + " : Exit")

@@ -36,18 +36,18 @@ def main() :
 
     try :
 
-        setup_loggers()
-        display_config_loggers()
+        logger = _setup_logger()
+        # display_config_loggers()
 
-        print(nameMethod + " : Enter")
-        print(nameMethod + " : Python search path : ")
+        logger.info(nameMethod + " : Enter")
+        logger.info(nameMethod + " : Python search path : ")
 
         for dirname in sys.path:
 
             logger_root.debug(nameMethod + " :    - " + dirname)
 
-        print(nameMethod + " : Number of arguments: " + str(len(sys.argv)))
-        print(nameMethod + " : Arguments = " + str(sys.argv))
+        logger.info(nameMethod + " : Number of arguments: " + str(len(sys.argv)))
+        logger.info(nameMethod + " : Arguments = " + str(sys.argv))
 
         if len(sys.argv) != 12 :
 
@@ -59,14 +59,14 @@ def main() :
 
         level_logging = int(sys.argv[1])
 
-        configure_loggers(level_logging)
+        # configure_loggers(level_logging)
 
         # logger_root.debug(nameMethod + " : About to sleep for 10 seconds - C")
         # time.sleep(10)
 
         quaternion_manipulator.set_logging_level(level_logging)
 
-        print(nameMethod + " : About to invoke : quaternion_manipulator.run")
+        logger.info(nameMethod + " : About to invoke : quaternion_manipulator.run")
 
         # def run(self, \
         #         standalone_operation,   1
@@ -79,6 +79,9 @@ def main() :
         #         axis_x, \               8
         #         axis_y, \               9
         #         axis_z):               10
+
+        print()
+        print()
 
         quaternion_manipulator.run(
 
@@ -98,7 +101,31 @@ def main() :
 
         DisplayUsage.display_exception(e)
 
-    print(nameMethod + " : <<<<< Exit >>>>>")
+    print("*** Finished computing all quaternion values ***")
+    print()
+
+
+def _setup_logger():
+
+    logger = logging.getLogger("quaternion_rotation_over_unit_sphere")
+
+    logger.setLevel(logging.INFO)
+
+    formatter_logger = logging.Formatter(
+        fmt="%(asctime)s - %(message)s",
+        datefmt="%d-%b-%Y %H:%M:%S"
+    )
+
+    handler_logger = logging.FileHandler("./logs/quaternion_rotation_over_unit_sphere.log")
+    handler_logger.setFormatter(formatter_logger)
+    handler_logger.setLevel(logging.INFO)
+
+    # Attach handlers to their respective loggers.
+
+    logger.addHandler(handler_logger)
+
+
+    return logger
 
 
 def setup_loggers() :
