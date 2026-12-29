@@ -515,7 +515,7 @@ class QuaternionManipulator :
 
                 if not self._standalone_operation:
 
-                    self._wait_on_synchronisation_file(filename_synchronise)
+                    self._wait_on_synchronisation_file(filename_synchronise_fq)
 
                 # s.sendall(filename.encode("utf-8"))
 
